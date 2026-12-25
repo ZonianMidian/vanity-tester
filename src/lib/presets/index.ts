@@ -19,6 +19,8 @@ export interface Preset {
 	logo?: string;
 	/** List visible slots left to right. `bttv/pro` selects one slot, `bttv` the rest */
 	badgeOrder: string[];
+	/** IDs of the providers that show only their first badge in `badgeOrder` */
+	singleBadge?: string[];
 	/** IDs of the providers whose paints are shown */
 	paints: string[];
 	/** Use the channel's FrankerFaceZ badge images */
@@ -53,7 +55,9 @@ export const getPreset = (id: string | null | undefined): Preset =>
 	presets.find((preset) => preset.id === id) ?? defaultPreset;
 
 /** Custom badges appear first in every preset */
-export function arrangeBadges({ badgeOrder, allProviders }: Preset, badges: Badge[]): Badge[] {
+export function arrangeBadges(preset: Preset, badges: Badge[]): Badge[] {
+	const { badgeOrder, singleBadge = [], allProviders } = preset;
+
 	const rank = (badge: Badge): number => {
 		if (badge.provider === CUSTOM_PROVIDER) return -1;
 		if (allProviders) return 0;
@@ -62,7 +66,14 @@ export function arrangeBadges({ badgeOrder, allProviders }: Preset, badges: Badg
 	};
 	const shown = (badge: Badge) => badge.provider === CUSTOM_PROVIDER || rank(badge) !== -1;
 
-	return badges.filter(shown).sort((a, b) => rank(a) - rank(b));
+	return badges
+		.filter(shown)
+		.sort((a, b) => rank(a) - rank(b))
+		.filter(
+			({ provider }, index, sorted) =>
+				!singleBadge.includes(provider) ||
+				sorted.findIndex((badge) => badge.provider === provider) === index
+		);
 }
 
 export const showsPaint = ({ paints, allProviders }: Preset, provider: string): boolean =>

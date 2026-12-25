@@ -25,12 +25,13 @@ Adapt [`7tv.json`](../src/lib/presets/7tv.json) for a client that displays Twitc
 
 ## Fields
 
-Only `logo` and `order` are optional.
+Only `logo`, `order` and `singleBadge` are optional.
 
 - `name: string` labels the menu entry.
 - `logo?: string` maps `/logos/<id>.svg` to `static/logos/<id>.svg`.
 - `order?: number` sorts ascending, then by name, with unnumbered presets last. Missing or unknown saved IDs select the first preset. Keep [`default.json`](../src/lib/presets/default.json) first (`order: 0`).
 - `badgeOrder: string[]` lists visible slots left to right. `["bttv/pro"]` shows only Pro. `["bttv/pro", "bttv"]` puts Pro first, then all remaining BetterTTV slots in worn order. Explicit slots take precedence. Unmatched provider badges stay hidden. Custom badges always come first.
+- `singleBadge?: string[]` lists provider IDs that show one badge per user, the first in `badgeOrder`. List their slots by priority, as in [`twirchat.json`](../src/lib/presets/twirchat.json).
 - `paints: string[]` allows provider IDs. Preview uses the first allowed worn paint in provider order. `[]` hides all provider paints. Custom paints always qualify.
 - `channelBadges: boolean` controls FFZ image replacements for Twitch moderators and VIPs. Set it to `true` to use the channel's images when FFZ is visible and **FrankerFaceZ badges** is enabled. `false` keeps the Twitch images.
 - `font: string` is a CSS font stack. The app bundles Inter. `fontSize` and `lineHeight` accept numbers in pixels or CSS strings such as `"10pt"`. `badgeSize: number` sets both sides in pixels.

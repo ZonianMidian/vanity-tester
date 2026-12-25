@@ -24,7 +24,7 @@ describe('presets', () => {
 				...slots.map((slot) => `${id}/${slot}`)
 			])
 		);
-		const used = [...preset.paints, ...preset.badgeOrder];
+		const used = [...preset.paints, ...preset.badgeOrder, ...(preset.singleBadge ?? [])];
 
 		expect(used.filter((name) => !known.has(name))).toEqual([]);
 		if (preset.logo) expect(existsSync(`static${preset.logo}`)).toBe(true);
@@ -45,6 +45,22 @@ describe('presets', () => {
 			'ffz:base',
 			'twitch:subscriber',
 			'twitch:base'
+		]);
+	});
+
+	it('can show only the first badge of a provider', () => {
+		const badges = [
+			badge('chatsen', 'patreon'),
+			badge('chatsen', 'early'),
+			badge('chatsen'),
+			badge('twir', 'team'),
+			badge('twir', 'supporter')
+		];
+
+		expect(refs(arrangeBadges(getPreset('twirchat'), badges))).toEqual([
+			'chatsen:base',
+			'twir:team',
+			'twir:supporter'
 		]);
 	});
 });
