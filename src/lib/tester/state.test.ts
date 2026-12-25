@@ -129,6 +129,18 @@ it('follows the order of providers that the visitor chose', () => {
 	expect(tester.paint?.provider).toBe('bttv');
 });
 
+it('leaves slots that a provider did not declare after its other ones', () => {
+	const badges = [badge('new', 'New', { slot: 'unknown' }), badge('a', 'Partner')];
+	const other = badge('b', 'Other', { provider: 'ffz', ref: 'ffz:b' });
+	const [twitch] = catalog(...badges).providers;
+	const tester = new Tester({
+		catalog: { providers: [twitch, { ...twitch, id: 'ffz', badges: [other] }] }
+	});
+
+	for (const item of [other, ...badges]) tester.toggleBadge(item);
+	expect(tester.badges.map(({ title }) => title)).toEqual(['Partner', 'New', 'Other']);
+});
+
 it('only allows resetting and clearing when they change something', () => {
 	const role = badge('mod/1', 'Moderator', { slot: 'role' });
 	const partner = badge('partner/1', 'Partner');

@@ -48,7 +48,7 @@ export default defineProvider({
 | `name`, `website`         | `string`                 | Display name and project URL.                                                                      |
 | `logo?`                   | `string`                 | Use `/logos/<id>.svg` for `static/logos/<id>.svg`. Defaults to the first badge image.              |
 | `order?`                  | `number`                 | Lower numbers first, ties by name. Unnumbered providers come last and start collapsed.             |
-| `slots?`                  | `string[]`               | Default left-to-right order. One worn badge per slot. Defaults to `['base']`.                      |
+| `slots?`                  | `string[]`               | Default left-to-right order. One worn badge per slot, unlisted ones last. Defaults to `['base']`.  |
 | `localized?`              | `boolean`                | Set `true` for locale-specific responses and cache keys, as in Twitch.                             |
 | `detectMotion?`           | `('badge' \| 'paint')[]` | Kinds whose source has no animation flag. See [Mark animated cosmetics](#mark-animated-cosmetics). |
 | `catalog(locale: string)` | `Promise<CatalogSource>` | Return `badges: CatalogBadge[]`, `paints?: PaintInput[]` and `users?: Record<string, KnownUser>`.  |

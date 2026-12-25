@@ -1,6 +1,7 @@
 import type {
 	ChannelCosmetics,
 	BadgeOverride,
+	ProviderInfo,
 	PaintMotion,
 	CosmeticRef,
 	PaintStyle,
@@ -38,6 +39,22 @@ export const withoutChannel = (ref: CosmeticRef): CosmeticRef => ref.replace(/@\
 
 export const slotKey = (badge: Pick<Badge, 'provider' | 'slot'>): string =>
 	`${badge.provider}/${badge.slot}`;
+
+/** Sorts by provider and slot. Slots that a provider did not declare go after its other ones */
+export function bySlot(providers: Pick<ProviderInfo, 'id' | 'slots'>[]) {
+	const position = (list: string[], value: string): number =>
+		list.includes(value) ? list.indexOf(value) : list.length;
+	const ids = providers.map(({ id }) => id);
+
+	return (a: Pick<Badge, 'provider' | 'slot'>, b: Pick<Badge, 'provider' | 'slot'>): number => {
+		if (a.provider !== b.provider) return position(ids, a.provider) - position(ids, b.provider);
+
+		const slots = providers.find(({ id }) => id === a.provider)?.slots ?? [];
+		return (
+			position(slots, a.slot) - position(slots, b.slot) || a.slot.localeCompare(b.slot, 'en')
+		);
+	};
+}
 
 export const cleanName = (value: string): string =>
 	value.replace(/\W/g, '').slice(0, MAX_NAME_LENGTH);

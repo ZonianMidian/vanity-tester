@@ -22,7 +22,8 @@ import {
 	parseColor,
 	cleanName,
 	createRef,
-	slotKey
+	slotKey,
+	bySlot
 } from '#lib/cosmetics.ts';
 import {
 	DEFAULT_CUSTOM_TITLE,
@@ -143,22 +144,22 @@ export class Tester {
 		})
 	);
 
-	readonly #slots = $derived([
-		...this.customBadges.map(slotKey),
-		...this.providers.flatMap((provider) =>
-			provider.slots.map((slot) => slotKey({ provider: provider.id, slot }))
-		)
-	]);
+	readonly #naturally = $derived(
+		bySlot([
+			{ id: CUSTOM_PROVIDER, slots: this.customBadges.map(({ slot }) => slot) },
+			...this.providers
+		])
+	);
 
 	readonly worn = $derived.by((): Badge[] => {
 		const rank = (key: string) => {
 			const custom = this.#order.indexOf(key);
-			return custom === -1 ? this.#order.length + this.#slots.indexOf(key) : custom;
+			return custom === -1 ? this.#order.length : custom;
 		};
 
 		return [...this.#worn.entries()]
 			.filter(([, badge]) => !this.hidden.has(badge.provider))
-			.sort(([a], [b]) => rank(a) - rank(b))
+			.sort(([a, first], [b, second]) => rank(a) - rank(b) || this.#naturally(first, second))
 			.map(([, badge]) => badge);
 	});
 
@@ -425,7 +426,7 @@ export class Tester {
 
 		const [moved] = keys.splice(from, 1);
 		keys.splice(to, 0, moved);
-		const natural = keys.toSorted((a, b) => this.#slots.indexOf(a) - this.#slots.indexOf(b));
+		const natural = this.badges.toSorted(this.#naturally).map(slotKey);
 		this.#order = keys.join() === natural.join() ? [] : keys;
 	}
 

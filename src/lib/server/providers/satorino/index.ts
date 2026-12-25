@@ -2,16 +2,19 @@ import { ProviderError, requestJson } from '#lib/server/http.ts';
 import { defineProvider } from '../types';
 
 const NAME = 'Satorino';
+const PERSONAL = 'custom';
+const SLOTS = ['owner', 'dev', 'tester', 'founder', 'supporter', PERSONAL];
 
 interface Response {
 	badges: Record<string, { name: string; pickerName?: string; image3x: string }>;
 	users: Record<string, string[]>;
 }
 
-/** Each badge has several designs (`dev`, `dev-v2`) and only one of them can be worn */
+/** Badges with several designs (`dev`, `dev-v2`) only let one be worn, and personal ones share a slot */
 function slotOf(id: string): string {
 	const group = id.replace(/-v\d+$/, '');
-	return /^tier\d+$/.test(group) ? 'supporter' : group;
+	if (/^tier\d+$/.test(group)) return 'supporter';
+	return SLOTS.includes(group) ? group : PERSONAL;
 }
 
 export default defineProvider({
@@ -20,7 +23,7 @@ export default defineProvider({
 	website: 'https://satorino.satos.cc',
 	detectMotion: ['badge'],
 	logo: '/logos/satorino.svg',
-	slots: ['owner', 'dev', 'tester', 'founder', 'supporter'],
+	slots: SLOTS,
 	async catalog() {
 		const { badges, users } = await requestJson<Response>(
 			NAME,

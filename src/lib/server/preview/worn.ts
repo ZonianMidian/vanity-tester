@@ -2,7 +2,7 @@ import type { Badge } from '#lib/types/cosmetics.ts';
 import type { Look } from '#lib/server/look.ts';
 import type { PreviewLook } from './index';
 
-import { applyOverride, DEFAULT_COLOR, findOverride, slotKey } from '#lib/cosmetics.ts';
+import { applyOverride, DEFAULT_COLOR, findOverride, slotKey, bySlot } from '#lib/cosmetics.ts';
 import { indexCosmetics } from '#lib/server/shares/resolve.ts';
 import { providers } from '#lib/server/providers/index.ts';
 import { getProviderInfo } from '#lib/server/cosmetics.ts';
@@ -31,16 +31,12 @@ export async function getWorn(look: Look, locale?: string): Promise<PreviewLook>
 		if (badge) worn.set(slotKey(badge), badge);
 	}
 
-	const slots = providers.flatMap((provider) =>
-		getProviderInfo(provider).slots.map((slot) => slotKey({ provider: provider.id, slot }))
-	);
-
 	return {
 		// The font of the cards only has Latin letters
 		name: /^\w+$/.test(user.name) ? user.name : user.login,
 		color: user.color ?? DEFAULT_COLOR,
-		badges: slots
-			.flatMap((slot) => worn.get(slot) ?? [])
+		badges: [...worn.values()]
+			.sort(bySlot(providers.map(getProviderInfo)))
 			.map((badge) => applyOverride(badge, findOverride(badge, look.channel))),
 		paint: active.map((ref) => index.paints.get(ref)).find((paint) => !!paint) ?? null
 	};
