@@ -1,7 +1,8 @@
 import { configuredOrigin } from './origin';
-import { sitemapUrls } from './sitemap';
+import { languageLinks } from '#lib/seo.ts';
 import { statement } from './database';
 import { requestOk } from './http';
+import { PAGES } from './sitemap';
 import { config } from './config';
 import { log } from './logger';
 
@@ -15,7 +16,7 @@ const KEY_FORMAT = /^[\w-]{8,128}$/;
 export const indexNowKey = (): string | null =>
 	KEY_FORMAT.test(config.indexNow.key) ? config.indexNow.key : null;
 
-/** Tells search engines about the pages of the sitemap, once per version of the site */
+/** Tells search engines about the pages in every language, once per version of the site */
 export async function submitPages(): Promise<void> {
 	const key = indexNowKey();
 	const origin = configuredOrigin();
@@ -25,7 +26,8 @@ export async function submitPages(): Promise<void> {
 	const last = statement('SELECT value FROM settings WHERE name = ?').get(SETTING);
 	if (last?.value === release) return;
 
-	const urls = sitemapUrls(origin);
+	const links = PAGES.flatMap((path) => languageLinks(origin + path));
+	const urls = [...new Set(links.map(({ url }) => url))];
 	try {
 		await requestOk('IndexNow', ENDPOINT, {
 			method: 'POST',

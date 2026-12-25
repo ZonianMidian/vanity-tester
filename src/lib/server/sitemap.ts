@@ -1,8 +1,5 @@
-import { languageLinks } from '#lib/seo.ts';
-
-const PAGES = ['/', '/api'];
-
-const pageLinks = (origin: string) => PAGES.map((path) => languageLinks(origin + path));
+/** Each one links its other languages */
+export const PAGES = ['/', '/api'];
 
 /** Both the catalog footer and the OpenAPI document publish the calendar version */
 function releaseDate(version: string): string | null {
@@ -19,32 +16,16 @@ function releaseDate(version: string): string | null {
 
 const lastmod = releaseDate(__VERSION__);
 
-const escape = (text: string): string => text.replaceAll('&', '&amp;');
-
-/** Addresses of the sitemap, one per language of each page */
-export const sitemapUrls = (origin: string): string[] => [
-	...new Set(pageLinks(origin).flatMap((languages) => languages.map(({ url }) => url)))
-];
-
 export function renderSitemap(origin: string): string {
 	return [
 		'<?xml version="1.0" encoding="UTF-8"?>',
-		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-		...pageLinks(origin).flatMap((languages) => {
-			const alternates = languages.map(
-				(language) =>
-					`\t\t<xhtml:link rel="alternate" hreflang="${language.code}" href="${escape(language.url)}"/>`
-			);
-			const addresses = [...new Set(languages.map((language) => language.url))];
-
-			return addresses.flatMap((address) => [
-				'\t<url>',
-				`\t\t<loc>${escape(address)}</loc>`,
-				...(lastmod ? [`\t\t<lastmod>${lastmod}</lastmod>`] : []),
-				...alternates,
-				'\t</url>'
-			]);
-		}),
+		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+		...PAGES.flatMap((path) => [
+			'\t<url>',
+			`\t\t<loc>${origin}${path}</loc>`,
+			...(lastmod ? [`\t\t<lastmod>${lastmod}</lastmod>`] : []),
+			'\t</url>'
+		]),
 		'</urlset>',
 		''
 	].join('\n');
