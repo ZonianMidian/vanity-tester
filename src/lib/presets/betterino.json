@@ -1,0 +1,32 @@
+{
+	"name": "Betterino",
+	"logo": "/logos/betterino.webp",
+	"badgeOrder": [
+		"twitch/staff",
+		"twitch/role",
+		"twitch/subscriber",
+		"twitch/base",
+		"ffz/bot",
+		"ffz/base",
+		"bttv/base",
+		"betterino/base",
+		"chatterino/base",
+		"homies/base",
+		"homies/user",
+		"7tv/base"
+	],
+	"paints": ["7tv"],
+	"channelBadges": true,
+	"font": "'Segoe UI', system-ui, sans-serif",
+	"fontSize": "10pt",
+	"lineHeight": 20,
+	"badgeSize": 18,
+	"dark": {
+		"background": "#100018",
+		"text": "#F2F2F2"
+	},
+	"light": {
+		"background": "#FFFFFF",
+		"text": "#1D1D1F"
+	}
+}

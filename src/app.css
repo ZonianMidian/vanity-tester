@@ -511,7 +511,13 @@ main:has(.preview-stage) :focus-visible:not(dialog *) {
 }
 
 [data-theme='light']
-	img:is([src$='jilchat.svg'], [src$='jiltv.svg'], [src$='satorino.svg'], [src$='7overlay.svg']) {
+	img:is(
+		[src$='jilchat.svg'],
+		[src$='jiltv.svg'],
+		[src$='satorino.svg'],
+		[src$='7overlay.svg'],
+		[src$='betterino.webp']
+	) {
 	filter: brightness(25%);
 }
 
@@ -521,7 +527,8 @@ main:has(.preview-stage) :focus-visible:not(dialog *) {
 			[src$='jilchat.svg'],
 			[src$='jiltv.svg'],
 			[src$='satorino.svg'],
-			[src$='7overlay.svg']
+			[src$='7overlay.svg'],
+			[src$='betterino.webp']
 		) {
 		filter: brightness(25%);
 	}
