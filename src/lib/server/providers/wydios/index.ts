@@ -49,7 +49,7 @@ export default defineProvider({
 	async user({ id }) {
 		try {
 			const { badges, activeBadgeId } = await list(
-				`user/get/badges?platform=twitch&platform_id=${encodeURIComponent(id)}`
+				`user/cosmetics?id=${encodeURIComponent(id)}&platform=twitch`
 			);
 			return {
 				extraBadges: badges,
