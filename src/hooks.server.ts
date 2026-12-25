@@ -2,9 +2,11 @@ import type { HandleServerError, ServerInit, Handle } from '@sveltejs/kit/hooks'
 
 import { LANGUAGE_PARAM, defaultLocale, resolveLocale } from '#lib/i18n/index.ts';
 import { refreshCatalogs, getCatalog } from '#lib/server/cosmetics.ts';
+import { checkIndexNow, submitPages } from '#lib/server/indexnow.ts';
 import { readPreferences } from '#lib/tools/preferences.svelte.ts';
 import { parseAcceptLanguage } from '#lib/utils/locale.ts';
 import { motionAttribute } from '#lib/tools/motion.ts';
+import { publicOrigin } from '#lib/server/origin.ts';
 import { loadAllLocales } from '#lib/server/i18n.ts';
 import { redisReady } from '#lib/server/redis.ts';
 import { parseTheme } from '#lib/tools/theme.ts';
@@ -20,7 +22,7 @@ const analytics =
 		? `<script defer src="${escapeAttribute(script)}" data-website-id="${escapeAttribute(websiteId)}"></script>`
 		: '';
 
-const REFRESH_INTERVAL = 60 * 1000;
+const MINUTE = 60 * 1000;
 
 export const init: ServerInit = async () => {
 	await Promise.all([loadAllLocales(), redisReady()]);
@@ -28,7 +30,12 @@ export const init: ServerInit = async () => {
 	refreshCatalogs({ maxAge: 0 })
 		.then(() => getCatalog())
 		.then(({ providers }) => log.info('Server', `${providers.length} providers ready`));
-	setInterval(() => refreshCatalogs(), REFRESH_INTERVAL).unref();
+	setInterval(() => refreshCatalogs(), MINUTE).unref();
+
+	checkIndexNow();
+	// IndexNow opens the site to check the key, so it has to be running
+	setTimeout(submitPages, MINUTE).unref();
+	setInterval(submitPages, 60 * MINUTE).unref();
 };
 
 export const handle: Handle = async ({ event, resolve }) => {
@@ -44,6 +51,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	event.locals.locale = locale;
 	event.locals.theme = theme;
+	event.locals.origin = publicOrigin(event.url);
 
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) =>
@@ -57,6 +65,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (response.headers.get('content-type')?.startsWith('text/html')) {
 		response.headers.set('Content-Language', locale);
 		response.headers.append('Vary', 'Accept-Language, Cookie');
+	}
+
+	if (event.isDataRequest || event.url.pathname.startsWith('/api/')) {
+		response.headers.set('X-Robots-Tag', 'noindex');
 	}
 
 	return response;

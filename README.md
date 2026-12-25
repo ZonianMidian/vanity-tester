@@ -46,36 +46,38 @@ Do not serve the site with `pnpm preview`: it answers as plain `http` and ignore
 The app reads `config.json` from the working directory. Set `VANITY_TESTER_CONFIG` to use another file path.
 Omitted keys, at any depth, use the values in [example_config.json](example_config.json), which is bundled into the build. Keep credentials out of version control.
 
-| Key                    | Purpose                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------ |
-| `server.host`          | Bind address for the Node server.                                              |
-| `server.port`          | Port for development, preview and production.                                  |
-| `server.origin`        | Public origin for links, previews and the sitemap, e.g. `https://example.com`. |
-| `server.addressHeader` | Client IP header for rate limits. Set only if a trusted proxy overwrites it.   |
-| `redis.enabled`        | Enable shared caching and rate limits.                                         |
-| `redis.host`           | Redis hostname or IP address.                                                  |
-| `redis.port`           | Redis TCP port.                                                                |
-| `redis.username`       | Optional Redis ACL username.                                                   |
-| `redis.password`       | Optional Redis password.                                                       |
-| `redis.db`             | Redis database number.                                                         |
-| `redis.tls`            | Use TLS for Redis.                                                             |
-| `redis.keyPrefix`      | Prefix for this installation's Redis keys.                                     |
-| `database.path`        | SQLite file. Back it up to preserve share links.                               |
-| `cache.globals`        | Provider catalog refresh interval in seconds.                                  |
-| `cache.users`          | User and channel cosmetics refresh interval in seconds.                        |
-| `cache.identities`     | Twitch identity refresh interval in seconds.                                   |
-| `http.timeout`         | Provider request timeout in milliseconds.                                      |
-| `http.userAgent`       | User-Agent sent to providers.                                                  |
-| `providers.deadline`   | Milliseconds to wait before a provider continues loading in the background.    |
-| `providers.disabled`   | Array of provider IDs to skip, e.g. `["chatty"]`.                              |
-| `twitch.clientId`      | Client ID for Twitch GraphQL requests.                                         |
-| `limits.api`           | API requests per client per minute.                                            |
-| `limits.shares`        | Share links created per client per minute.                                     |
-| `limits.fresh`         | User lookups with `?fresh=1` or `?fresh=true` per client per minute.           |
-| `analytics.script`     | Umami script URL. Both analytics keys are required to enable tracking.         |
-| `analytics.websiteId`  | Umami website ID.                                                              |
-| `log.level`            | Minimum log level (`debug`, `info`, `warn` or `error`).                        |
-| `log.slowRequest`      | Milliseconds before a provider request counts as slow.                         |
+| Key                    | Purpose                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `server.host`          | Bind address for the Node server.                                                           |
+| `server.port`          | Port for development, preview and production.                                               |
+| `server.origin`        | Public origin for links, previews and the sitemap, e.g. `https://example.com`.              |
+| `server.addressHeader` | Client IP header for rate limits. Set only if a trusted proxy overwrites it.                |
+| `redis.enabled`        | Enable shared caching and rate limits.                                                      |
+| `redis.host`           | Redis hostname or IP address.                                                               |
+| `redis.port`           | Redis TCP port.                                                                             |
+| `redis.username`       | Optional Redis ACL username.                                                                |
+| `redis.password`       | Optional Redis password.                                                                    |
+| `redis.db`             | Redis database number.                                                                      |
+| `redis.tls`            | Use TLS for Redis.                                                                          |
+| `redis.keyPrefix`      | Prefix for this installation's Redis keys.                                                  |
+| `database.path`        | SQLite file. Back it up to preserve share links.                                            |
+| `cache.globals`        | Provider catalog refresh interval in seconds.                                               |
+| `cache.users`          | User and channel cosmetics refresh interval in seconds.                                     |
+| `cache.identities`     | Twitch identity refresh interval in seconds.                                                |
+| `http.timeout`         | Provider request timeout in milliseconds.                                                   |
+| `http.userAgent`       | User-Agent sent to providers.                                                               |
+| `providers.deadline`   | Milliseconds to wait before a provider continues loading in the background.                 |
+| `providers.disabled`   | Array of provider IDs to skip, e.g. `["chatty"]`.                                           |
+| `twitch.clientId`      | Client ID for Twitch GraphQL requests.                                                      |
+| `limits.api`           | API requests per client per minute.                                                         |
+| `limits.shares`        | Share links created per client per minute.                                                  |
+| `limits.fresh`         | User lookups with `?fresh=1` or `?fresh=true` per client per minute.                        |
+| `limits.previews`      | Images for link previews (`/og/...`) per client per minute.                                 |
+| `indexNow.key`         | [IndexNow](https://www.indexnow.org) key, 8 to 128 letters, digits or dashes. Empty is off. |
+| `analytics.script`     | Umami script URL. Both analytics keys are required to enable tracking.                      |
+| `analytics.websiteId`  | Umami website ID.                                                                           |
+| `log.level`            | Minimum log level (`debug`, `info`, `warn` or `error`).                                     |
+| `log.slowRequest`      | Milliseconds before a provider request counts as slow.                                      |
 
 ## Scripts
 

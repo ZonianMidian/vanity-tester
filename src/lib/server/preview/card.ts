@@ -3,19 +3,22 @@ import type { PaintStyle, Badge } from '#lib/types/cosmetics.ts';
 import font from '@fontsource/inter/files/inter-latin-700-normal.woff?inline';
 import logo from '../../../../static/favicon-96x96.png?inline';
 import { paintStyle, type Style } from './paint';
+import { SITE_NAME, PREVIEW } from '#lib/seo.ts';
 import { jsx } from 'satori/jsx/jsx-runtime';
 import satori, { type Font } from 'satori';
 
-export const WIDTH = 1200;
-export const HEIGHT = 630;
+const { width: WIDTH, height: HEIGHT } = PREVIEW;
 const CONTENT_WIDTH = 1080;
 
 const BADGE_GAP = 16;
-const MAX_BADGE_SIZE = 112;
+export const MAX_BADGE_SIZE = 112;
 const MIN_BADGE_SIZE = 56;
 const MAX_FONT_SIZE = 150;
 
-const colors = { background: '#211b30', text: '#e3deee' };
+export const LOGO_SIZE = 64;
+
+export const TEXT_COLOR = '#e3deee';
+const colors = { background: '#211b30', text: TEXT_COLOR };
 
 const fonts: Font[] = [
 	{ name: 'Inter', data: Buffer.from(font.slice(font.indexOf(',') + 1), 'base64'), weight: 700 }
@@ -30,14 +33,17 @@ export interface Card {
 	progress: number;
 }
 
+/** The font would draw `4x0` as `4×0`, which changes names */
+const text: Style = { fontFamily: 'Inter', fontVariantLigatures: 'none' };
+
 const box = (style: Style, children?: unknown) =>
 	jsx('div', { style: { display: 'flex', ...style }, children });
 
 const picture = (src: string, size: number) =>
 	jsx('img', { src, width: size, height: size, style: { objectFit: 'contain' } });
 
-export async function fitName(text: string): Promise<number> {
-	const svg = await satori(box({ fontSize: 100, whiteSpace: 'nowrap' }, text), {
+export async function fitName(name: string): Promise<number> {
+	const svg = await satori(box({ ...text, fontSize: 100, whiteSpace: 'nowrap' }, name), {
 		height: 200,
 		fonts
 	});
@@ -89,7 +95,7 @@ function drawPage(children: unknown): Promise<string> {
 			alignItems: 'center',
 			justifyContent: 'center',
 			backgroundColor: colors.background,
-			fontFamily: 'Inter'
+			...text
 		},
 		children
 	);
@@ -113,15 +119,21 @@ export function drawCard(card: Card): Promise<string> {
 				color: colors.text,
 				opacity: 0.8
 			},
-			[picture(logo, 48), 'Vanity Tester']
+			[picture(logo, 48), SITE_NAME]
 		)
 	]);
 }
 
-export const drawSiteCard = (): Promise<string> =>
+export const drawSiteCard = (logos: string[]): Promise<string> =>
 	drawPage(
-		box({ alignItems: 'center', gap: 48, fontSize: 110, color: colors.text }, [
-			picture(logo, 256),
-			'Vanity Tester'
+		box({ flexDirection: 'column', alignItems: 'center', gap: 64 }, [
+			box({ alignItems: 'center', gap: 44, fontSize: 110, color: colors.text }, [
+				picture(logo, 220),
+				SITE_NAME
+			]),
+			box(
+				{ gap: 34 },
+				logos.map((image) => picture(image, LOGO_SIZE))
+			)
 		])
 	);

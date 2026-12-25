@@ -109,4 +109,4 @@ Set `unpublished: true` on badges and paints that were never released or were re
 1. Do not add a test that only repeats how a response is mapped. If the provider builds CSS from external values, add it to the unsafe values case in [`providers.test.ts`](../src/lib/server/providers/providers.test.ts).
 2. Run `pnpm test`, `pnpm check` and `pnpm lint`.
 3. Run `pnpm dev`. Check `/api/providers/<id>` and each item's `active` flag in `/api/users/<login>?fresh=1`. Add `&channel=<login>` for channel cases. `fresh=1` requests a refresh for user and channel data at least 30 seconds old. Catalogs keep their own schedule.
-4. Compare **Owned** and **All**. Check the worn cosmetics in `/og/u/<login>.png` and `/og/u/<login>.gif`.
+4. Compare **Owned** and **All**. Check the worn cosmetics in `/og/u/<login>.png`, `/og/u/<login>.gif` and `/og/u/<login>.gif?small` (Chatterino).

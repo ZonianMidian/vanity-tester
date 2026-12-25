@@ -145,6 +145,8 @@
 			"title": "{user}'s badges and paints",
 			"title_channel": "{user} in {channel}'s chat",
 			"description": "See every chat badge and paint {user} has unlocked on Twitch, 7TV, BetterTTV, FrankerFaceZ and more, and try new combinations.",
+			"summary": "{user} has unlocked {badges} and {paints} on Twitch, 7TV, BetterTTV, FrankerFaceZ and more. See them in chat and try new combinations.",
+			"worn": "Wearing now: {names}.",
 			"wearing": "Badges and paint {user} is wearing"
 		},
 		"share": {

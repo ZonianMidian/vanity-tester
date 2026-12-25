@@ -35,7 +35,12 @@ const migrations = [
 		),
 		'$.login',
 		'$.channel'
-	);`
+	);`,
+
+	`CREATE TABLE settings (
+		name TEXT PRIMARY KEY,
+		value TEXT NOT NULL
+	) STRICT;`
 ];
 
 const state = globalThis as typeof globalThis & { __vanityDatabase?: DatabaseSync };

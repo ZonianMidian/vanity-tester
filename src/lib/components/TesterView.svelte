@@ -2,7 +2,7 @@
 	import type { ProviderInfo, SharedLook } from '#lib/types/cosmetics.ts';
 	import type { Tester } from '#lib/tester/state.svelte.ts';
 
-	import { TriangleAlert, PencilRuler, Pencil, Trash2 } from '@lucide/svelte';
+	import { TriangleAlert, PencilRuler, Pencil, Trash } from '@lucide/svelte';
 	import { getPreferences } from '#lib/tools/preferences.svelte.ts';
 	import { library } from '#lib/tester/custom.svelte.ts';
 	import { tooltip } from '#lib/tools/tooltip.svelte.ts';
@@ -370,6 +370,6 @@
 		{@attach tooltip(() => ({ title: $_('custom.delete', { values: { title } }) }))}
 		onclick={() => removeCustom(kind, id, title)}
 	>
-		<Trash2 class="size-4" aria-hidden="true" />
+		<Trash class="size-4" aria-hidden="true" />
 	</button>
 {/snippet}

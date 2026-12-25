@@ -145,6 +145,8 @@
 			"title": "Insignias y pinturas de {user}",
 			"title_channel": "{user} en el chat de {channel}",
 			"description": "Mira todas las insignias y pinturas que {user} ha desbloqueado en Twitch, 7TV, BetterTTV, FrankerFaceZ y más, y prueba nuevas combinaciones.",
+			"summary": "{user} ha desbloqueado {badges} y {paints} en Twitch, 7TV, BetterTTV, FrankerFaceZ y más. Míralas en el chat y prueba nuevas combinaciones.",
+			"worn": "Lleva puesto: {names}.",
 			"wearing": "Insignias y pintura que lleva {user}"
 		},
 		"share": {

@@ -11,22 +11,25 @@
 		toOpenGraphLocale,
 		applicationSchema,
 		breadcrumbSchema,
-		MOVING_PREVIEW,
 		profileSchema,
 		languageLinks,
 		wearingSchema,
 		websiteSchema,
 		catalogSchema,
+		socialImages,
 		shareSchema,
 		inLanguage,
+		shareImage,
 		apiSchema,
 		SITE_NAME,
-		toJsonLd,
-		PREVIEW
+		userImage,
+		toJsonLd
 	} from '#lib/seo.ts';
 	import { describeError } from '#lib/utils/errors.ts';
+	import { LANGUAGE_PARAM } from '#lib/i18n/index.ts';
 	import { isDarkMode } from '#lib/tools/theme.ts';
 	import { userPath } from '#lib/utils/links.ts';
+	import { clip } from '#lib/summary.ts';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { _ } from 'svelte-i18n';
@@ -37,24 +40,30 @@
 		channel?: ChannelCosmetics | null;
 		shared?: SharedLook | null;
 		movingPreview?: boolean;
-		wearing?: WornItem[];
+		worn?: { badges: WornItem[]; paint: string | null };
 	}
 
 	let {
 		title = null,
 		description = null,
+		previewDescription = null,
 		noindex = false,
 		address = null,
 		themeColor = null
 	}: {
 		title?: string | null;
 		description?: string | null;
+		/** For link previews, may have several lines */
+		previewDescription?: string | null;
 		noindex?: boolean;
 		address?: string | null;
 		themeColor?: string | null;
 	} = $props();
 
-	const origin = $derived(page.url.origin);
+	/** Characters. Search engines show less, but they read it all */
+	const SEARCH_TEXT = 320;
+
+	const origin = $derived(page.data.origin);
 	const locale = $derived(page.data.locale);
 	const alternates = $derived(page.data.locales.filter(({ code }) => code !== locale));
 	const data = $derived((page.error ? {} : page.data) as LookData);
@@ -63,9 +72,11 @@
 	const user = $derived((!shared && data.user?.user) || null);
 	const channel = $derived(data.channel?.channel.login ?? null);
 
-	const name = $derived(title ? `${title} | ${SITE_NAME}` : SITE_NAME);
+	/** Link previews show the name of the site on their own */
+	const name = $derived(title ?? SITE_NAME);
+	const fullTitle = $derived(name === SITE_NAME ? name : `${name} | ${SITE_NAME}`);
 	const summary = $derived.by(() => {
-		if (description) return description;
+		if (description) return clip(description, SEARCH_TEXT).replace(/[\s,;:.]+\S*…$/, '…');
 		if (page.error) return describeError(page.error, $_, page.status);
 		if (page.url.pathname === '/api') {
 			return $_('seo.api.description');
@@ -73,17 +84,34 @@
 		return $_('seo.description');
 	});
 
-	const path = $derived(user ? userPath(user.login, channel) : page.url.pathname);
+	const previewText = $derived(previewDescription || summary);
+
+	/** A user looks almost the same in every chat, so all of them count as one page */
+	const path = $derived(user ? userPath(user.login) : page.url.pathname);
+	const sharedPath = $derived(user ? userPath(user.login, channel) : path);
 
 	function imageOf(type: 'png' | 'gif'): string {
-		if (shared) return `${origin}/og/s/${shared.id}.${type}`;
-		if (!user) return `${origin}/og/default.png`;
-
-		const query = channel ? `?c=${encodeURIComponent(channel)}` : '';
-		return `${origin}/og/u/${user.login}.${type}${query}`;
+		if (shared) return origin + shareImage(shared.id, type);
+		return origin + (user ? userImage(user.login, channel, type) : '/og/default.png');
 	}
 
-	const mainImage = $derived(imageOf(data.movingPreview ? 'gif' : 'png'));
+	const accepts = $derived(page.data.linkPreview);
+	const previews = $derived(
+		socialImages(imageOf('png'), data.movingPreview ? imageOf('gif') : null, accepts)
+	);
+
+	/** Discord sends no language when it opens the layout, but the link may have one */
+	const embed = $derived.by(() => {
+		if (address || (!user && !shared)) return null;
+
+		const target = new URL(
+			shared ? `/og/embed/s/${shared.id}.json` : `/og/embed/u/${user!.login}.json`,
+			origin
+		);
+		if (user && channel) target.searchParams.set('c', channel);
+		target.searchParams.set(LANGUAGE_PARAM, locale);
+		return target.href;
+	});
 	const hidden = $derived(noindex || !!page.error);
 
 	const localized = (path: string): string => inLanguage(origin + path, page.data.forcedLocale);
@@ -92,7 +120,7 @@
 		origin,
 		url: localized(path),
 		locale,
-		title: name,
+		title: fullTitle,
 		description: summary,
 		image: imageOf('png'),
 		imageAlt: (user || shared) && title ? title : SITE_NAME
@@ -103,8 +131,10 @@
 		const owner = shared ? shared.user : user;
 
 		if (owner) crumbs.push({ name: owner.name, url: localized(userPath(owner.login)) });
-		if (!owner || shared) crumbs.push({ name: title ?? name, url: details.url });
-		else if (data.channel) crumbs.push({ name: data.channel.channel.name, url: details.url });
+		if (!owner || shared) crumbs.push({ name, url: details.url });
+		else if (data.channel) {
+			crumbs.push({ name: data.channel.channel.name, url: localized(sharedPath) });
+		}
 
 		return crumbs;
 	});
@@ -124,9 +154,9 @@
 		if (!user) return apiSchema(details);
 
 		const title = $_('seo.user.wearing', { values: { user: user.name } });
-		const wearing = data.wearing?.length
-			? wearingSchema(origin, title, data.wearing)
-			: undefined;
+		const { badges = [], paint = null } = data.worn ?? {};
+		const items = [...badges, ...(paint ? [{ name: paint }] : [])];
+		const wearing = items.length ? wearingSchema(origin, title, items) : undefined;
 		return profileSchema(details, user, wearing);
 	}
 
@@ -139,13 +169,16 @@
 </script>
 
 <svelte:head>
-	<title>{name}</title>
+	<title>{fullTitle}</title>
 	<meta name="description" content={summary} />
 
 	{#if hidden || shared}
 		<meta name="robots" content="noindex, follow" />
 	{:else}
-		<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+		<meta
+			name="robots"
+			content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+		/>
 	{/if}
 	{#if !hidden}
 		<link rel="canonical" href={details.url} />
@@ -178,25 +211,30 @@
 		<meta property="profile:username" content={user.login} />
 	{/if}
 	<meta property="og:title" content={name} />
-	<meta property="og:description" content={summary} />
-	<meta property="og:url" content={address ? origin + address : details.url} />
-	{#if data.movingPreview}
-		<meta property="og:image" content={mainImage} />
-		<meta property="og:image:width" content={String(MOVING_PREVIEW.width)} />
-		<meta property="og:image:height" content={String(MOVING_PREVIEW.height)} />
+	<meta property="og:description" content={previewText} />
+	<!-- Some sites read this page again to make the preview -->
+	<meta property="og:url" content={address ? origin + address : localized(sharedPath)} />
+	{#each previews as preview (preview.url)}
+		<meta property="og:image" content={preview.url} />
+		{#if preview.type}
+			<meta property="og:image:type" content={preview.type} />
+		{/if}
+		<meta property="og:image:width" content={String(preview.width)} />
+		<meta property="og:image:height" content={String(preview.height)} />
 		<meta property="og:image:alt" content={details.imageAlt} />
-	{/if}
-	<meta property="og:image" content={details.image} />
-	<meta property="og:image:type" content={PREVIEW.encodingFormat} />
-	<meta property="og:image:width" content={String(PREVIEW.width)} />
-	<meta property="og:image:height" content={String(PREVIEW.height)} />
-	<meta property="og:image:alt" content={details.imageAlt} />
+	{/each}
 
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={name} />
-	<meta name="twitter:description" content={summary} />
-	<meta name="twitter:image" content={mainImage} />
-	<meta name="twitter:image:alt" content={details.imageAlt} />
+	<meta name="twitter:description" content={previewText} />
+	{#if accepts !== 'moving'}
+		<meta name="twitter:image" content={details.image} />
+		<meta name="twitter:image:alt" content={details.imageAlt} />
+	{/if}
+
+	{#if embed}
+		<link rel="discord:component-embed" type="application/json" href={embed} />
+	{/if}
 
 	{#if !hidden}
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->

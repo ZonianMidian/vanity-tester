@@ -11,6 +11,16 @@ import { getProviderInfo } from '#lib/server/cosmetics.ts';
 export const canMove = ({ badges, paint }: Pick<PreviewLook, 'badges' | 'paint'>): boolean =>
 	[...badges, ...(paint ? [paint] : [])].some(({ animated }) => animated !== false);
 
+/** How many badges and paints a user has unlocked */
+export async function countOwned(
+	look: Look,
+	locale?: string
+): Promise<{ badges: number; paints: number }> {
+	const index = await indexCosmetics(look, locale);
+	const paints = look.user!.owned.filter((ref) => index.paints.has(ref)).length;
+	return { badges: look.user!.owned.length - paints, paints };
+}
+
 export async function getWorn(look: Look, locale?: string): Promise<PreviewLook> {
 	const { user, active } = look.user!;
 	const index = await indexCosmetics(look, locale);
@@ -26,7 +36,8 @@ export async function getWorn(look: Look, locale?: string): Promise<PreviewLook>
 	);
 
 	return {
-		name: user.name,
+		// The font of the cards only has Latin letters
+		name: /^\w+$/.test(user.name) ? user.name : user.login,
 		color: user.color ?? DEFAULT_COLOR,
 		badges: slots
 			.flatMap((slot) => worn.get(slot) ?? [])

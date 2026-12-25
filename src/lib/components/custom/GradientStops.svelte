@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { CustomPaintLayer } from '#lib/types/cosmetics.ts';
 
-	import { MoveHorizontal, Trash2, Plus } from '@lucide/svelte';
+	import { MoveHorizontal, Trash, Plus } from '@lucide/svelte';
 	import { toHexColor, MAX_STOPS } from '#lib/custom.ts';
 	import { tooltip } from '#lib/tools/tooltip.svelte.ts';
 	import { _ } from 'svelte-i18n';
@@ -155,7 +155,7 @@
 					disabled={stops.length <= 1}
 					onclick={() => (stops = stops.filter((_, other) => other !== i))}
 				>
-					<Trash2 class="h-4 w-4" aria-hidden="true" />
+					<Trash class="h-4 w-4" aria-hidden="true" />
 				</button>
 			</li>
 		{/each}

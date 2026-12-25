@@ -29,7 +29,7 @@
 	},
 	"providers": {
 		"deadline": 6000,
-		"disabled": []
+		"disabled": ["purpletv"]
 	},
 	"twitch": {
 		"clientId": "kimne78kx3ncx6brgo4mv6wki5h1ko"
@@ -37,7 +37,11 @@
 	"limits": {
 		"api": 120,
 		"shares": 10,
-		"fresh": 10
+		"fresh": 10,
+		"previews": 120
+	},
+	"indexNow": {
+		"key": ""
 	},
 	"analytics": {
 		"script": "",

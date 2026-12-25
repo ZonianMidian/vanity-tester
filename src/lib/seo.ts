@@ -5,6 +5,56 @@ import { supportedLocales, LANGUAGE_PARAM, defaultLocale } from '#lib/i18n/index
 export const SITE_NAME = 'Vanity Tester';
 export const PREVIEW = { width: 1200, height: 630, encodingFormat: 'image/png' };
 export const MOVING_PREVIEW = { width: 800, height: 420 };
+/**
+ * For Chatterino, which drops images over 20 MB once decoded, all frames included. Its API forwards
+ * files up to 300 px per side as they are, and only shrinks bigger ones to 300 px of height
+ */
+export const SMALL_PREVIEW = { width: 300, height: 158 };
+export const SMALL_PARAM = 'small';
+
+/** Cards accepted by the site that shows a link */
+export type LinkPreview = 'moving' | 'small' | 'still';
+
+type ImageType = 'png' | 'gif';
+
+export const shareImage = (id: string, type: ImageType): string => `/og/s/${id}.${type}`;
+
+export const userImage = (
+	login: string,
+	channel: string | null | undefined,
+	type: ImageType
+): string =>
+	`/og/u/${encodeURIComponent(login)}.${type}${channel ? `?c=${encodeURIComponent(channel)}` : ''}`;
+
+export interface SocialImage {
+	url: string;
+	type?: string;
+	width: number;
+	height: number;
+}
+
+/**
+ * Images for a site that shows a link. Discord makes a gallery with every image it finds, other
+ * sites take the first one they accept
+ */
+export function socialImages(
+	still: string,
+	moving: string | null,
+	accepts: LinkPreview | null
+): SocialImage[] {
+	const { encodingFormat, ...size } = PREVIEW;
+	const card = { url: still, type: encodingFormat, ...size };
+	if (!moving || accepts === 'still') return [card];
+
+	if (accepts === 'small') {
+		const url = `${moving}${moving.includes('?') ? '&' : '?'}${SMALL_PARAM}`;
+		return [{ url, ...SMALL_PREVIEW }];
+	}
+
+	// Without a type, because it may answer with a PNG
+	const animated = { url: moving, ...MOVING_PREVIEW };
+	return accepts === 'moving' ? [animated] : [animated, card];
+}
 
 type Schema = Record<string, unknown>;
 

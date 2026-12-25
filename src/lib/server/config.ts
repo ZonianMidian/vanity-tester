@@ -42,6 +42,11 @@ export interface AppConfig {
 		api: number;
 		shares: number;
 		fresh: number;
+		previews: number;
+	};
+	indexNow: {
+		/** Empty turns the submissions off */
+		key: string;
 	};
 	analytics: {
 		script: string;

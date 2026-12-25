@@ -14,7 +14,13 @@ beforeAll(() => loadLocale('en'));
 function renderHead(path: string, title: string, data = {}, error: App.Error | null = null) {
 	Object.assign(page, {
 		url: new URL(path, origin),
-		data: { locale: 'en', locales: [{ code: 'en' }, { code: 'es' }], ...data },
+		data: {
+			origin,
+			linkPreview: null,
+			locale: 'en',
+			locales: [{ code: 'en' }, { code: 'es' }],
+			...data
+		},
 		status: error ? 404 : 200,
 		error
 	});
@@ -29,14 +35,18 @@ function schemas(head: string) {
 }
 
 describe('page metadata', () => {
-	it('uses resolved logins in the profile, image and breadcrumbs', () => {
+	it('counts a user in any chat as one page', () => {
 		const head = renderHead('/user/ada?channel=CHAT&tracking=1', 'Ada', {
 			user: { user: { id: '1', name: 'Ada', login: 'ada' } },
 			channel: { channel: { login: 'chat', name: 'Chat' } }
 		});
 		const [, profile, trail] = schemas(head);
-		const url = `${origin}/user/ada?channel=chat`;
+		const url = `${origin}/user/ada`;
 		expect(head).toContain(`rel="canonical" href="${url}"`);
+		expect(head).toContain(`og:url" content="${url}?channel=chat"`);
+		expect(head).toContain(
+			`embed" type="application/json" href="${origin}/og/embed/u/ada.json?c=chat&amp;hl=en"`
+		);
 		expect(profile).toMatchObject({
 			'@type': 'ProfilePage',
 			url,
@@ -52,9 +62,33 @@ describe('page metadata', () => {
 		expect(trail.name).toBe('Vanity Tester › Ada › Chat');
 		expect(trail.itemListElement.map(({ item }: { item: string }) => item)).toEqual([
 			`${origin}/`,
-			`${origin}/user/ada`,
-			url
+			url,
+			`${url}?channel=chat`
 		]);
+	});
+
+	it('names the site once in link previews', () => {
+		const head = renderHead('/user/ada', 'Ada');
+		expect(head).toContain('<title>Ada | Vanity Tester</title>');
+		expect(head).toContain('og:title" content="Ada"');
+		expect(head).toContain('og:site_name" content="Vanity Tester"');
+	});
+
+	it('gives each site the cards it accepts', () => {
+		const url = `${origin}/og/s/abc`;
+		const cards = (linkPreview: string | null) =>
+			Array.from(
+				renderHead('/s/abc', 'Ada', {
+					shared: { id: 'abc' },
+					movingPreview: true,
+					linkPreview
+				}).matchAll(/og:image" content="([^"]+)"/g),
+				([, image]) => image
+			);
+		expect(cards(null)).toEqual([`${url}.gif`, `${url}.png`]);
+		expect(cards('moving')).toEqual([`${url}.gif`]);
+		expect(cards('small')).toEqual([`${url}.gif?small`]);
+		expect(cards('still')).toEqual([`${url}.png`]);
 	});
 
 	it('links every language and keeps the one of the address', () => {

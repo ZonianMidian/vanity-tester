@@ -1,8 +1,8 @@
 import { endpoint } from './endpoint';
 
-export const GET = endpoint(({ url }) => ({
+export const GET = endpoint(({ locals }) => ({
 	name: 'Vanity Tester',
 	version: __VERSION__,
-	documentation: `${url.origin}/api`,
-	openapi: `${url.origin}/api/openapi.yml`
+	documentation: `${locals.origin}/api`,
+	openapi: `${locals.origin}/api/openapi.yml`
 }));

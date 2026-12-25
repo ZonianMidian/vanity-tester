@@ -38,11 +38,11 @@ export const POST = endpoint(
 		const look = await createShare(parseShareRequest(await readJson(event.request)));
 		const { id } = look;
 
-		previewLook(look, { maxAge: 0, animated: true }).catch((err) =>
+		previewLook(look, { maxAge: 0, format: 'moving' }).catch((err) =>
 			log.warn('Preview', `Could not prepare the image of ${id}`, err)
 		);
 
-		return { id, url: `${event.url.origin}/s/${id}` };
+		return { id, url: `${event.locals.origin}/s/${id}` };
 	},
 	{ status: 201 }
 );

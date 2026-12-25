@@ -11,7 +11,8 @@ info:
           Stale copies can be served during a refresh or after an upstream failure.
         - JSON requests share a limit of 120 per minute per IPv4 address or IPv6 /64.
           Fresh lookups and share creation each have a separate additional limit of 10 per minute.
-          Limits are configurable. Images and the YAML document are exempt.
+          Images and embed layouts have their own limit of 120 per minute.
+          Limits are configurable. The YAML document is exempt.
         - Unknown API paths return 404 with `{"error":{"status":404,"message":"There is no endpoint here, they are documented in /api"}}`.
     license:
         name: AGPL-3.0
@@ -507,12 +508,14 @@ paths:
                 - $ref: '#/components/parameters/login'
                 - $ref: '#/components/parameters/c'
                 - $ref: '#/components/parameters/type'
+                - $ref: '#/components/parameters/small'
                 - $ref: '#/components/parameters/ifNoneMatch'
             responses:
                 '200': { $ref: '#/components/responses/Image' }
                 '304': { $ref: '#/components/responses/NotModified' }
                 '400': { $ref: '#/components/responses/ImageInvalidUser' }
                 '404': { $ref: '#/components/responses/UserImageNotFound' }
+                '429': { $ref: '#/components/responses/ImageRateLimited' }
                 '500': { $ref: '#/components/responses/ImageError' }
                 '503': { $ref: '#/components/responses/ImageUnavailable' }
 
@@ -525,11 +528,13 @@ paths:
             parameters:
                 - $ref: '#/components/parameters/share'
                 - $ref: '#/components/parameters/type'
+                - $ref: '#/components/parameters/small'
                 - $ref: '#/components/parameters/ifNoneMatch'
             responses:
                 '200': { $ref: '#/components/responses/Image' }
                 '304': { $ref: '#/components/responses/NotModified' }
                 '404': { $ref: '#/components/responses/ShareImageNotFound' }
+                '429': { $ref: '#/components/responses/ImageRateLimited' }
                 '500': { $ref: '#/components/responses/ImageError' }
 
     /og/default.png:
@@ -542,6 +547,40 @@ paths:
             responses:
                 '200': { $ref: '#/components/responses/SiteImage' }
                 '304': { $ref: '#/components/responses/NotModified' }
+                '429': { $ref: '#/components/responses/ImageRateLimited' }
+                '500': { $ref: '#/components/responses/ImageError' }
+
+    /og/embed/u/{login}.json:
+        get:
+            tags: [Images]
+            operationId: getUserEmbed
+            summary: Discord layout of a user
+            description: '[Component embed](https://docs.discord.com/developers/link-previews/component-embeds) linked from the user page. Ignores an invalid or unavailable optional channel.'
+            parameters:
+                - $ref: '#/components/parameters/login'
+                - $ref: '#/components/parameters/c'
+                - $ref: '#/components/parameters/hl'
+            responses:
+                '200': { $ref: '#/components/responses/Embed' }
+                '400': { $ref: '#/components/responses/ImageInvalidUser' }
+                '404': { $ref: '#/components/responses/UserImageNotFound' }
+                '429': { $ref: '#/components/responses/ImageRateLimited' }
+                '500': { $ref: '#/components/responses/ImageError' }
+                '503': { $ref: '#/components/responses/ImageUnavailable' }
+
+    /og/embed/s/{id}.json:
+        get:
+            tags: [Images]
+            operationId: getShareEmbed
+            summary: Discord layout of a saved look
+            description: '[Component embed](https://docs.discord.com/developers/link-previews/component-embeds) linked from the page of the look.'
+            parameters:
+                - $ref: '#/components/parameters/share'
+                - $ref: '#/components/parameters/hl'
+            responses:
+                '200': { $ref: '#/components/responses/Embed' }
+                '404': { $ref: '#/components/responses/ShareImageNotFound' }
+                '429': { $ref: '#/components/responses/ImageRateLimited' }
                 '500': { $ref: '#/components/responses/ImageError' }
 
     /api:
@@ -663,6 +702,18 @@ components:
             description: A GIF request returns PNG for a static look or if animation fails.
             schema: { type: string, enum: [gif, png] }
             example: png
+        small:
+            name: small
+            in: query
+            allowEmptyValue: true
+            description: Present in the GIF address for Chatterino, which rejects animations of more than 20 MB once decoded. Animations measure 300×158 instead of 800×420.
+            schema: { type: string }
+        hl:
+            name: hl
+            in: query
+            description: Language of the texts. Without it, `Accept-Language` decides.
+            schema: { type: string }
+            example: es
 
     headers:
         ETag:
@@ -698,6 +749,13 @@ components:
                     schema: { type: string, format: binary }
                     examples:
                         still: { externalValue: /og/u/rubius.png }
+        Embed:
+            description: Layout cached for 1800 seconds.
+            headers:
+                Cache-Control: { schema: { type: string, const: 'public, max-age=1800' } }
+            content:
+                application/json:
+                    schema: { type: object }
         SiteImage:
             description: Site preview cached for one day.
             headers:
@@ -883,6 +941,16 @@ components:
                                 }
                         unsupportedType:
                             value: { status: 404, message: 'Error: 404' }
+                text/html:
+                    schema: { type: string }
+        ImageRateLimited:
+            description: The per-minute limit of images was exceeded.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ImageError' }
+                    examples:
+                        rateLimited:
+                            value: { status: 429, message: status.429, key: status.429 }
                 text/html:
                     schema: { type: string }
         ImageUnavailable:

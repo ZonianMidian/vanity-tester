@@ -5,10 +5,8 @@ import { log } from '#lib/server/logger.ts';
 import { createLru } from './lru';
 import sharp from 'sharp';
 
-const MAX_BYTES = 12 * 1024 * 1024;
-const MAX_SIZE = 160;
-
-export const TEXTURE_SIZE = 360;
+const MB = 1024 * 1024;
+const MAX_BYTES = 12 * MB;
 const TIMEOUT = 20000;
 const DEADLINE = 5000;
 
@@ -17,7 +15,10 @@ export const MAX_FRAMES = 56;
 
 export type Frames = string[];
 
-const remember = createLru<Frames | null>(150);
+const rememberFile = createLru<Buffer<ArrayBuffer>>(48 * MB, (file) => file.length);
+const remember = createLru<Frames | null>(96 * MB, (frames) =>
+	(frames ?? []).reduce((sum, frame) => sum + frame.length, 0)
+);
 
 async function download(url: string): Promise<Buffer<ArrayBuffer>> {
 	if (new URL(url).protocol !== 'https:') throw new Error('Only https images are allowed');
@@ -37,7 +38,7 @@ async function download(url: string): Promise<Buffer<ArrayBuffer>> {
 
 const PROXY = 'https://wsrv.nl/';
 
-/** Badges that are not WebP are converted by wsrv.nl, so they reach Sharp in a format it reads */
+/** The same image converted by wsrv.nl, for formats that nothing reads here */
 export function asWebp(image: string): string {
 	const url = new URL(image);
 	if (url.origin + url.pathname === PROXY) {
@@ -48,16 +49,10 @@ export function asWebp(image: string): string {
 	return `${PROXY}?${new URLSearchParams({ url: image, n: '-1', output: 'webp' })}`;
 }
 
-/**
- * Addresses to try in order. wsrv.nl refuses some domains, such as every .xyz one, and leaves
- * animated AVIFs still
- */
-function sourcesOf(url: string): string[] {
-	const isAvif = new URL(url).pathname.toLowerCase().endsWith('.avif');
-	return [...new Set(isAvif ? [url, asWebp(url)] : [asWebp(url), url])];
-}
+/** Addresses to try in order. Going through wsrv.nl is slower, and it refuses some domains */
+const sourcesOf = (url: string): string[] => [...new Set([url, asWebp(url)])];
 
-const toDataUri = (png: Buffer): string => `data:image/png;base64,${png.toString('base64')}`;
+export const toDataUri = (png: Buffer): string => `data:image/png;base64,${png.toString('base64')}`;
 
 export function samplePages(delays: number[]): number[] {
 	const times = delays.map((delay) => (delay <= 10 ? 100 : delay));
@@ -73,8 +68,22 @@ export function samplePages(delays: number[]): number[] {
 	});
 }
 
-async function decode(source: Buffer<ArrayBuffer>, maxSize: number): Promise<Frames> {
-	const format = await movingFormat(source);
+/** Mean opacity, of 255, below which a frame looks empty */
+const MIN_OPACITY = 8;
+
+/** Page that stands for the whole animation, some start empty */
+async function stillPage(source: Buffer, pages: number): Promise<number> {
+	if (pages === 1) return 0;
+	const alpha = (await sharp(source).ensureAlpha().stats()).channels[3];
+	return alpha.mean < MIN_OPACITY ? Math.floor(pages / 2) : 0;
+}
+
+async function decode(
+	source: Buffer<ArrayBuffer>,
+	maxSize: number,
+	moving: boolean
+): Promise<Frames> {
+	const format = moving ? await movingFormat(source) : null;
 	if (format) {
 		try {
 			const options = { maxSize, maxFrames: MAX_FRAMES, frameTime: FRAME_TIME };
@@ -87,8 +96,9 @@ async function decode(source: Buffer<ArrayBuffer>, maxSize: number): Promise<Fra
 	const { pages = 1, delay } = await sharp(source).metadata();
 	const size = { fit: 'inside', withoutEnlargement: true } as const;
 
-	if (pages === 1 || !delay) {
-		const still = sharp(source, { density: 288 }).resize(maxSize, maxSize, size);
+	if (!moving || pages === 1 || !delay) {
+		const page = await stillPage(source, pages);
+		const still = sharp(source, { density: 288, page }).resize(maxSize, maxSize, size);
 		return [toDataUri(await still.png().toBuffer())];
 	}
 
@@ -113,11 +123,15 @@ async function decode(source: Buffer<ArrayBuffer>, maxSize: number): Promise<Fra
 	return Promise.all(sampled.map((page) => images.get(page)!));
 }
 
-async function convert(url: string, maxSize: number): Promise<Frames> {
+async function convert(url: string, maxSize: number, moving: boolean): Promise<Frames> {
 	let failure: unknown;
 	for (const source of sourcesOf(url)) {
 		try {
-			return await decode(await download(source), maxSize);
+			return await decode(
+				await rememberFile(source, () => download(source)),
+				maxSize,
+				moving
+			);
 		} catch (err) {
 			failure = err;
 		}
@@ -125,16 +139,17 @@ async function convert(url: string, maxSize: number): Promise<Frames> {
 	throw failure;
 }
 
-const loadOnce = (url: string, maxSize: number): Promise<Frames | null> =>
+const loadOnce = (url: string, maxSize: number, moving: boolean): Promise<Frames | null> =>
 	remember(
-		`${maxSize}:${url}`,
+		`${maxSize}:${moving}:${url}`,
 		() =>
-			convert(url, maxSize).catch((err) => {
+			convert(url, maxSize, moving).catch((err) => {
 				log.warn('Preview', `Could not load ${url}`, err);
 				return null;
 			}),
 		(image) => image !== null
 	);
 
-export const loadImage = (url: string, maxSize = MAX_SIZE): Promise<Frames | null> =>
-	Promise.race([loadOnce(url, maxSize), wait(DEADLINE, null, { ref: false })]);
+/** `null` when the image can't be read in time */
+export const loadImage = (url: string, maxSize: number, moving = false): Promise<Frames | null> =>
+	Promise.race([loadOnce(url, maxSize, moving), wait(DEADLINE, null, { ref: false })]);

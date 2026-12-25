@@ -12,7 +12,7 @@
 		createLayer,
 		layerTypes
 	} from '#lib/custom.ts';
-	import { ArrowDown, ArrowUp, Trash2, Link } from '@lucide/svelte';
+	import { ArrowDown, ArrowUp, Trash, Link } from '@lucide/svelte';
 	import { tooltip } from '#lib/tools/tooltip.svelte.ts';
 	import { _ } from 'svelte-i18n';
 
@@ -115,7 +115,7 @@
 				}))}
 				onclick={onremove}
 			>
-				<Trash2 class="h-4 w-4" aria-hidden="true" />
+				<Trash class="h-4 w-4" aria-hidden="true" />
 			</button>
 		</div>
 	</div>

@@ -29,7 +29,7 @@ describe('samplePages', () => {
 });
 
 describe('images of the previews', () => {
-	it('loads what is not WebP as WebP through wsrv.nl', () => {
+	it('asks wsrv.nl for WebP only when the file is another format', () => {
 		expect(asWebp('https://devpoland.xyz/badges/4x/admin.avif')).toBe(
 			'https://wsrv.nl/?url=https%3A%2F%2Fdevpoland.xyz%2Fbadges%2F4x%2Fadmin.avif&n=-1&output=webp'
 		);

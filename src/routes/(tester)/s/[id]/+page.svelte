@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getPreferences } from '#lib/tools/preferences.svelte.ts';
 	import { Tester } from '#lib/tester/state.svelte.ts';
+	import { wornLines } from '#lib/summary.ts';
 	import { untrack } from 'svelte';
 	import { _ } from 'svelte-i18n';
 
@@ -35,8 +36,15 @@
 			values: { name: shared.name, count: shared.badges.length }
 		})
 	);
+
+	const previewDescription = $derived(
+		wornLines(
+			shared.badges.map((badge) => badge.title),
+			shared.paint?.title
+		).join('\n')
+	);
 </script>
 
-<Seo {title} {description} />
+<Seo {title} {description} {previewDescription} />
 
 <TesterView {tester} heading={title} {shared} />

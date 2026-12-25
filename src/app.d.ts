@@ -1,5 +1,6 @@
 import type { MotionUpdates } from '#lib/types/cosmetics.ts';
 import type { LocaleInfo } from '#lib/types/common.ts';
+import type { LinkPreview } from '#lib/seo.ts';
 
 declare global {
 	const __VERSION__: string;
@@ -16,11 +17,14 @@ declare global {
 		interface Locals {
 			locale: string;
 			theme: 'dark' | 'light' | null;
+			origin: string;
 		}
 
 		interface PageData {
 			catalogMotion?: MotionUpdates;
 			lookMotion?: MotionUpdates;
+			origin: string;
+			linkPreview: LinkPreview | null;
 			locale: string;
 			/** Language of the `hl` parameter */
 			forcedLocale: string | null;

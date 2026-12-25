@@ -2,12 +2,13 @@ import type { PaintStyle, Badge, Paint } from '#lib/types/cosmetics.ts';
 import type { Frames } from './images';
 import type { Card } from './card';
 
+import { MAX_BADGE_SIZE, drawSiteCard, TEXT_COLOR, LOGO_SIZE, drawCard, fitName } from './card';
 import { CUSTOM_PROVIDER, BADGE_BLUR, PAINT_BLUR, blurImage, blurStyle } from '#lib/custom.ts';
-import { TEXTURE_SIZE, FRAME_TIME, MAX_FRAMES, loadImage } from './images';
-import { drawSiteCard, drawCard, fitName, WIDTH } from './card';
+import { MOVING_PREVIEW, SMALL_PREVIEW, SMALL_PARAM, PREVIEW } from '#lib/seo.ts';
+import { FRAME_TIME, MAX_FRAMES, loadImage, toDataUri } from './images';
+import { providers } from '#lib/server/providers/index.ts';
 import { createQueue } from '#lib/server/queue.ts';
 import { etag } from '#lib/server/response.ts';
-import { MOVING_PREVIEW } from '#lib/seo.ts';
 import { log } from '#lib/server/logger.ts';
 import { stillProgress } from './paint';
 import { createLru } from './lru';
@@ -20,9 +21,18 @@ export interface PreviewLook {
 	paint: Paint | null;
 }
 
+export type CardFormat = 'still' | 'moving' | 'small';
+
+/** Of an image address like `<id>.gif?small`, `null` for other types */
+export function cardFormat(type: string, query: URLSearchParams): CardFormat | null {
+	if (type === 'png') return 'still';
+	if (type !== 'gif') return null;
+	return query.has(SMALL_PARAM) ? 'small' : 'moving';
+}
+
 interface PreviewOptions {
 	maxAge: number;
-	animated?: boolean;
+	format?: CardFormat;
 }
 
 interface Preview {
@@ -34,29 +44,45 @@ interface Preview {
 
 interface Scene {
 	frames: number;
+	/** ms between frames */
+	delay: number;
+	/** ms into the animation where it shows best on its own */
+	best: number;
 	complete: boolean;
-	cardAt: (frame: number) => Card;
+	cardAt: (time: number) => Card;
 }
 
-const { width: ANIMATED_WIDTH, height: ANIMATED_HEIGHT } = MOVING_PREVIEW;
+const DAY = 24 * 60 * 60;
+const MB = 1024 * 1024;
+const TEXTURE_SIZE = 360;
 const MAX_RUNNING = 2;
 
-const remember = createLru<Preview>(60);
+/** GIFs are smaller than the still cards */
+const sizes = { still: PREVIEW, moving: MOVING_PREVIEW, small: SMALL_PREVIEW };
+
+const remember = createLru<Preview>(128 * MB, ({ image }) => image.length);
 
 const queued = createQueue(MAX_RUNNING);
 
-const atFrame = (frames: Frames, frame: number): string => frames[frame % frames.length];
+const frameAt = (frames: Frames, time: number): string =>
+	frames[Math.floor(time / FRAME_TIME) % frames.length];
+
+const durationOf = (frames: Frames): number => (frames.length > 1 ? frames.length * FRAME_TIME : 0);
 
 async function toPng(svg: string): Promise<Uint8Array<ArrayBuffer>> {
 	return new Uint8Array(await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer());
 }
 
-async function toGif({ frames, cardAt }: Scene): Promise<Uint8Array<ArrayBuffer>> {
+async function toGif(
+	{ frames, delay, best, cardAt }: Scene,
+	{ width, height }: { width: number; height: number }
+): Promise<Uint8Array<ArrayBuffer>> {
+	// Some chats only show the first frame
 	const drawFrame = async (i: number): Promise<Buffer> =>
-		sharp(Buffer.from(await drawCard(cardAt((i + Math.floor(frames / 2)) % frames))), {
-			density: (72 * ANIMATED_WIDTH) / WIDTH
+		sharp(Buffer.from(await drawCard(cardAt(best + i * delay))), {
+			density: (72 * width) / PREVIEW.width
 		})
-			.resize(ANIMATED_WIDTH, ANIMATED_HEIGHT, { fit: 'fill' })
+			.resize(width, height, { fit: 'fill' })
 			.removeAlpha()
 			.raw()
 			.toBuffer();
@@ -64,48 +90,60 @@ async function toGif({ frames, cardAt }: Scene): Promise<Uint8Array<ArrayBuffer>
 	const pages = await Promise.all(Array.from({ length: frames }, (_, i) => drawFrame(i)));
 
 	const gif = sharp(Buffer.concat(pages), {
-		raw: {
-			width: ANIMATED_WIDTH,
-			height: ANIMATED_HEIGHT * frames,
-			channels: 3,
-			pageHeight: ANIMATED_HEIGHT
-		}
-	}).gif({ loop: 0, delay: FRAME_TIME, effort: 1, dither: 0.5, interFrameMaxError: 6 });
+		raw: { width, height: height * frames, channels: 3, pageHeight: height }
+	}).gif({ loop: 0, delay, effort: 1, dither: 0.5, interFrameMaxError: 6 });
 
 	return new Uint8Array(await gif.toBuffer());
 }
 
-interface PaintFrames {
-	frames: number;
-	styleAt: (frame: number) => PaintStyle;
+interface LoadedPaint {
+	/** ms per loop, 0 when nothing moves */
+	duration: number;
+	best: number;
+	styleAt: (time: number) => PaintStyle;
 }
 
-async function loadPaint(style: PaintStyle): Promise<PaintFrames | null> {
+/** The paint with its textures inlined, `null` if one can't be loaded */
+async function loadPaint(style: PaintStyle): Promise<LoadedPaint | null> {
 	const parts = await Promise.all(
 		style.image.split(/(url\([^)]*\))/).map((part) => {
 			const url = part.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
-			return url ? loadImage(url, TEXTURE_SIZE) : part;
+			return url ? loadImage(url, TEXTURE_SIZE, true) : part;
 		})
 	);
 	if (parts.includes(null)) return null;
 
-	const images = parts.filter((part) => Array.isArray(part));
+	const { motion } = style;
+	const textures = parts.filter((part) => Array.isArray(part));
+	const duration = Math.max(motion?.duration ?? 0, ...textures.map(durationOf));
+
+	// The one with the most detail: shines cross the name in a few frames and leave the rest empty
+	const detail = Array.from({ length: Math.round(duration / FRAME_TIME) }, (_, frame) =>
+		textures.reduce((sum, texture) => sum + frameAt(texture, frame * FRAME_TIME).length, 0)
+	);
 
 	return {
-		frames: style.motion ? MAX_FRAMES : Math.max(1, ...images.map((image) => image.length)),
-		styleAt: (frame) => ({
+		duration,
+		best: motion
+			? stillProgress(motion) * motion.duration
+			: Math.max(0, detail.indexOf(Math.max(...detail))) * FRAME_TIME,
+		styleAt: (time) => ({
 			...style,
 			image: (parts as (string | Frames)[])
-				.map((part) => (typeof part === 'string' ? part : `url("${atFrame(part, frame)}")`))
+				.map((part) => (typeof part === 'string' ? part : `url("${frameAt(part, time)}")`))
 				.join('')
 		})
 	};
 }
 
-async function prepare({ name, color, badges, paint }: PreviewLook): Promise<Scene> {
+async function prepare(
+	{ name, color, badges, paint }: PreviewLook,
+	format: CardFormat
+): Promise<Scene> {
+	const badgeSize = Math.ceil((MAX_BADGE_SIZE * sizes[format].width) / PREVIEW.width);
 	const [fontSize, images, style] = await Promise.all([
 		fitName(name),
-		Promise.all(badges.map((badge) => loadImage(badge.image))),
+		Promise.all(badges.map(({ image }) => loadImage(image, badgeSize, format !== 'still'))),
 		paint && loadPaint(paint.style)
 	]);
 
@@ -113,42 +151,48 @@ async function prepare({ name, color, badges, paint }: PreviewLook): Promise<Sce
 		const frames = images[i];
 		return frames ? { frames, color: badge.color } : [];
 	});
-	const frames = Math.max(
-		1,
-		style?.frames ?? 1,
-		...pictures.map((picture) => picture.frames.length)
+
+	// Each part keeps its own pace, and loops longer than the frame limit have slower frames
+	const duration = Math.max(
+		style?.duration ?? 0,
+		...pictures.map(({ frames }) => durationOf(frames))
 	);
+	const frames = duration
+		? Math.min(MAX_FRAMES, Math.max(2, Math.round(duration / FRAME_TIME)))
+		: 1;
+	const cycle = paint?.style.motion?.duration;
 
 	return {
 		frames,
+		delay: Math.round(duration / frames),
+		best: style ? style.best : duration / 2,
 		complete: !images.includes(null) && (!paint || !!style),
-		cardAt: (frame) => ({
+		cardAt: (time) => ({
 			name,
 			color,
 			fontSize,
 			badges: pictures.map((picture) => ({
-				image: atFrame(picture.frames, frame),
+				image: frameAt(picture.frames, time),
 				color: picture.color
 			})),
-			paint: style?.styleAt(frame) ?? null,
-			progress: frames > 1 ? frame / frames : 0.5
+			paint: style?.styleAt(time) ?? null,
+			progress: cycle ? (time % cycle) / cycle : 0.5
 		})
 	};
 }
 
-async function render(look: PreviewLook, animated: boolean): Promise<Preview> {
-	const scene = await prepare(look);
-	const { frames, complete, cardAt } = scene;
-	const motion = look.paint?.style.motion;
-	const still = {
-		...cardAt(Math.floor(frames / 2)),
-		...(motion && { progress: stillProgress(motion) })
-	};
+async function render(look: PreviewLook, format: CardFormat): Promise<Preview> {
+	const scene = await prepare(look, format);
+	// Its images may be as small as the animation would be
+	if (format !== 'still' && scene.frames === 1) return render(look, 'still');
+
+	const { complete } = scene;
+	const still = scene.cardAt(scene.best);
 
 	return queued(async () => {
 		try {
-			return animated && frames > 1
-				? { image: await toGif(scene), type: 'image/gif', complete }
+			return format !== 'still'
+				? { image: await toGif(scene, sizes[format]), type: 'image/gif', complete }
 				: { image: await toPng(await drawCard(still)), type: 'image/png', complete };
 		} catch (err) {
 			log.warn('Preview', `Could not draw "${look.name}" as it is`, err);
@@ -187,12 +231,12 @@ const blurCustom = ({ badges, paint, ...look }: PreviewLook): PreviewLook => ({
 
 export async function previewLook(
 	original: PreviewLook,
-	{ maxAge, animated = false }: PreviewOptions
+	{ maxAge, format = 'still' }: PreviewOptions
 ): Promise<Response> {
 	const look = blurCustom(original);
 	const { name, color, badges, paint } = look;
 	const key = JSON.stringify([
-		animated,
+		format,
 		name,
 		color,
 		badges.map((badge) => [badge.image, badge.color]),
@@ -202,19 +246,47 @@ export async function previewLook(
 	return toResponse(
 		await remember(
 			key,
-			() => render(look, animated),
+			() => render(look, format),
 			({ complete }) => complete
 		),
 		maxAge
 	);
 }
 
-export async function previewSite(maxAge: number): Promise<Response> {
-	const render = async (): Promise<Preview> => ({
-		image: await toPng(await drawSiteCard()),
-		type: 'image/png',
-		complete: true
-	});
+const logoFiles = import.meta.glob<string>('../../../../static/logos/*.{svg,webp}', {
+	query: '?inline',
+	import: 'default',
+	eager: true
+});
 
-	return toResponse(await remember('site', render, () => true), maxAge);
+async function logoImage(path: string): Promise<string[]> {
+	const file = Object.entries(logoFiles).find(([name]) => name.endsWith(path))?.[1];
+	if (!file) return [];
+
+	const source = Buffer.from(await (await fetch(file)).arrayBuffer());
+	// The dark logo of FrankerFaceZ would not show on the background
+	const visible = path.endsWith('.svg')
+		? Buffer.from(source.toString().replaceAll('#271f3e', TEXT_COLOR))
+		: source;
+	const png = await sharp(visible, { density: 288 })
+		.resize(LOGO_SIZE * 2, LOGO_SIZE * 2, { fit: 'contain', background: '#0000' })
+		.png()
+		.toBuffer();
+	return [toDataUri(png)];
+}
+
+/** Name of the site and the main providers, which are the ones with an order */
+export async function previewSite(): Promise<Response> {
+	const render = async (): Promise<Preview> => {
+		const logos = providers.flatMap(({ logo, order }) =>
+			logo && order !== undefined ? logoImage(logo) : []
+		);
+		return {
+			image: await toPng(await drawSiteCard((await Promise.all(logos)).flat())),
+			type: 'image/png',
+			complete: true
+		};
+	};
+
+	return toResponse(await remember('site', render, () => true), DAY);
 }

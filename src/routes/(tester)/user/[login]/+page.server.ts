@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 
-import { getWorn, canMove } from '#lib/server/preview/worn.ts';
+import { countOwned, getWorn, canMove } from '#lib/server/preview/worn.ts';
 import { readChannel, userPath } from '#lib/utils/links.ts';
 import { motionUpdates } from '#lib/server/motion.ts';
 import { toHttpError } from '#lib/server/load.ts';
@@ -28,15 +28,16 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		redirect(onlyCase ? 308 : 307, userPath(login, channelLogin, url));
 	}
 
-	const worn = await getWorn(look, locale);
+	const [worn, owned] = await Promise.all([getWorn(look, locale), countOwned(look, locale)]);
 
 	return {
 		...look,
 		movingPreview: canMove(worn),
-		wearing: [
-			...worn.badges.map(({ title, image }) => ({ name: title, image })),
-			...(worn.paint ? [{ name: worn.paint.title }] : [])
-		],
+		worn: {
+			badges: worn.badges.map(({ title, image }) => ({ name: title, image })),
+			paint: worn.paint?.title ?? null
+		},
+		owned,
 		lookMotion: motionUpdates(look.user, look.channel),
 		missingChannel: channelName && !look.channel ? channelName : null
 	};

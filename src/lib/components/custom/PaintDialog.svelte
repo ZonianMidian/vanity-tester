@@ -20,7 +20,7 @@
 	import {
 		ClipboardPaste,
 		PencilRuler,
-		Trash2,
+		Trash,
 		Check,
 		Code,
 		Copy,
@@ -369,7 +369,7 @@
 									}))}
 									onclick={() => design.shadows.splice(i, 1)}
 								>
-									<Trash2 class="h-4 w-4" aria-hidden="true" />
+									<Trash class="h-4 w-4" aria-hidden="true" />
 								</button>
 							</div>
 							<Slider
