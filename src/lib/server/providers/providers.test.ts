@@ -67,6 +67,23 @@ it('separates the Twitch badge worn everywhere from the one of a channel', async
 	]);
 });
 
+it('shows the Twitch badges of a banned account', async () => {
+	const targetUser = {
+		login: 'ada',
+		selectedBadge: gqlBadge('partner'),
+		displayBadges: [gqlBadge('premium')]
+	};
+	const viewer = { targetUser, channelViewer: null, activeChannel: { id: '1' } };
+	responses(
+		{ data: { ...viewer, activeUser: null } },
+		{ data: { ...viewer, activeUser: { id: '1' } } }
+	);
+	const { extraBadges, activeBadges } = await twitch.user!(user, 'en');
+	expect(extraBadges?.map(({ id }) => id)).toEqual(['premium/1', 'partner/1']);
+	expect(activeBadges).toEqual(['partner/1']);
+	await expect(twitch.user!(user, 'en')).rejects.toMatchObject({ status: 502 });
+});
+
 it('distinguishes a missing 7TV account from a broken response', async () => {
 	responses({ data: { users: { userByConnection: null } } }, { data: { users: {} } });
 	expect(await sevenTv.user!(user, 'en')).toEqual({});

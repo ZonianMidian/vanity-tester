@@ -59,6 +59,8 @@ interface Viewer {
 		displayBadges: GqlBadge[];
 	} | null;
 	channel: { login: string } | null;
+	activeUser: { id: string } | null;
+	activeChannel: { id: string } | null;
 	channelViewer: { earnedBadges: GqlBadge[] } | null;
 }
 
@@ -202,12 +204,14 @@ async function getViewer(
 ): Promise<Record<'selected' | 'displayed' | 'earned', GqlBadge[]>> {
 	const data = await twitchQuery<Viewer>(
 		`query Viewer($id: ID!, $login: String!, $channelId: ID!, $channelLogin: String!) {
-			targetUser: user(id: $id) {
+			targetUser: user(id: $id, lookupType: ALL) {
 				login
 				selectedBadge ${FIELDS}
 				displayBadges(channelID: $channelId) ${FIELDS}
 			}
-			channel: user(id: $channelId) { login }
+			channel: user(id: $channelId, lookupType: ALL) { login }
+			activeUser: user(id: $id) { id }
+			activeChannel: user(id: $channelId) { id }
 			channelViewer(userLogin: $login, channelLogin: $channelLogin) { earnedBadges ${FIELDS} }
 		}`,
 		{ id: user.id, login: user.login, channelId: channel.id, channelLogin: channel.login },
@@ -226,14 +230,18 @@ async function getViewer(
 		return getViewer(newUser, newChannel, locale, false);
 	}
 
-	if (!Array.isArray(targetUser?.displayBadges) || !Array.isArray(channelViewer?.earnedBadges)) {
+	// Twitch omits `channelViewer` when either account is banned
+	const banned = !data.activeUser || !data.activeChannel;
+	const earned = channelViewer?.earnedBadges ?? (banned ? [] : null);
+
+	if (!Array.isArray(targetUser?.displayBadges) || !Array.isArray(earned)) {
 		throw new ProviderError(NAME, 502);
 	}
 
 	return {
 		selected: targetUser.selectedBadge ? [targetUser.selectedBadge] : [],
 		displayed: targetUser.displayBadges,
-		earned: channelViewer.earnedBadges
+		earned
 	};
 }
 
@@ -252,7 +260,7 @@ export default defineProvider({
 	catalog: async (locale) => ({ badges: await globals(locale).renew() }),
 	async channel({ id }, locale) {
 		const query = twitchQuery<{ user: { broadcastBadges: GqlBadge[] } | null }>(
-			`query Channel($id: ID!) { user(id: $id) { broadcastBadges ${FIELDS} } }`,
+			`query Channel($id: ID!) { user(id: $id, lookupType: ALL) { broadcastBadges ${FIELDS} } }`,
 			{ id },
 			locale
 		);
@@ -289,7 +297,7 @@ export default defineProvider({
 	async user(user, locale) {
 		const { selected, displayed, earned } = await getViewer(user, user, locale);
 		const worn = [...displayed.filter(({ setID }) => setID === 'staff'), ...selected];
-		const badges = unique([...earned, ...worn]);
+		const badges = unique([...earned, ...displayed, ...worn]);
 
 		return {
 			extraBadges: toBadges(
