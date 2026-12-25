@@ -1,0 +1,37 @@
+{
+	"name": "TwirChat",
+	"logo": "/logos/twir.svg",
+	"badgeOrder": [
+		"twitch/staff",
+		"twitch/role",
+		"twitch/subscriber",
+		"twitch/base",
+		"7tv/base",
+		"bttv/base",
+		"ffz/bot",
+		"ffz/base",
+		"ffzap/base",
+		"dankchat/base",
+		"chatsen/developer",
+		"chatsen/base",
+		"chatsen/early",
+		"chatsen/patreon",
+		"homies/user",
+		"twir"
+	],
+	"singleBadge": ["chatsen"],
+	"paints": ["7tv"],
+	"channelBadges": true,
+	"font": "'Inter Variable', sans-serif",
+	"fontSize": 14,
+	"lineHeight": 20,
+	"badgeSize": 16,
+	"dark": {
+		"background": "#17161C",
+		"text": "#ECEBF1"
+	},
+	"light": {
+		"background": "#F0EFF4",
+		"text": "#1C1B22"
+	}
+}
