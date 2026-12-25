@@ -9,6 +9,7 @@ import { FRAME_TIME, MAX_FRAMES, loadImage, toDataUri } from './images';
 import { providers } from '#lib/server/providers/index.ts';
 import { createQueue } from '#lib/server/queue.ts';
 import { etag } from '#lib/server/response.ts';
+import { splitRows, rotate } from './rotation';
 import { log } from '#lib/server/logger.ts';
 import { stillProgress } from './paint';
 import { createLru } from './lru';
@@ -74,27 +75,29 @@ async function toPng(svg: string): Promise<Uint8Array<ArrayBuffer>> {
 }
 
 async function toGif(
-	{ frames, delay, best, cardAt }: Scene,
+	cards: Promise<string>[],
+	delay: number | number[],
 	{ width, height }: { width: number; height: number }
 ): Promise<Uint8Array<ArrayBuffer>> {
-	// Some chats only show the first frame
-	const drawFrame = async (i: number): Promise<Buffer> =>
-		sharp(Buffer.from(await drawCard(cardAt(best + i * delay))), {
-			density: (72 * width) / PREVIEW.width
-		})
+	const drawFrame = async (card: Promise<string>): Promise<Buffer> =>
+		sharp(Buffer.from(await card), { density: (72 * width) / PREVIEW.width })
 			.resize(width, height, { fit: 'fill' })
 			.removeAlpha()
 			.raw()
 			.toBuffer();
 
-	const pages = await Promise.all(Array.from({ length: frames }, (_, i) => drawFrame(i)));
+	const pages = await Promise.all(cards.map(drawFrame));
 
 	const gif = sharp(Buffer.concat(pages), {
-		raw: { width, height: height * frames, channels: 3, pageHeight: height }
+		raw: { width, height: height * pages.length, channels: 3, pageHeight: height }
 	}).gif({ loop: 0, delay, effort: 1, dither: 0.5, interFrameMaxError: 6 });
 
 	return new Uint8Array(await gif.toBuffer());
 }
+
+/** Starts at its best moment, because some chats only show the first frame */
+const drawScene = ({ frames, delay, best, cardAt }: Scene): Promise<string>[] =>
+	Array.from({ length: frames }, (_, i) => drawCard(cardAt(best + i * delay)));
 
 interface LoadedPaint {
 	/** ms per loop, 0 when nothing moves */
@@ -192,7 +195,11 @@ async function render(look: PreviewLook, format: CardFormat): Promise<Preview> {
 	return queued(async () => {
 		try {
 			return format !== 'still'
-				? { image: await toGif(scene, sizes[format]), type: 'image/gif', complete }
+				? {
+						image: await toGif(drawScene(scene), scene.delay, sizes[format]),
+						type: 'image/gif',
+						complete
+					}
 				: { image: await toPng(await drawCard(still)), type: 'image/png', complete };
 		} catch (err) {
 			log.warn('Preview', `Could not draw "${look.name}" as it is`, err);
@@ -259,15 +266,18 @@ const logoFiles = import.meta.glob<string>('../../../../static/logos/*.{svg,webp
 	eager: true
 });
 
+const DARK_STYLES = /@media \(prefers-color-scheme:\s*dark\)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g;
+
+/** The dark logo of FrankerFaceZ would not show on the background */
+const forDarkCard = (svg: string): string =>
+	svg.replace(DARK_STYLES, '$1').replaceAll('#271f3e', TEXT_COLOR);
+
 async function logoImage(path: string): Promise<string[]> {
 	const file = Object.entries(logoFiles).find(([name]) => name.endsWith(path))?.[1];
 	if (!file) return [];
 
 	const source = Buffer.from(await (await fetch(file)).arrayBuffer());
-	// The dark logo of FrankerFaceZ would not show on the background
-	const visible = path.endsWith('.svg')
-		? Buffer.from(source.toString().replaceAll('#271f3e', TEXT_COLOR))
-		: source;
+	const visible = path.endsWith('.svg') ? Buffer.from(forDarkCard(source.toString())) : source;
 	const png = await sharp(visible, { density: 288 })
 		.resize(LOGO_SIZE * 2, LOGO_SIZE * 2, { fit: 'contain', background: '#0000' })
 		.png()
@@ -275,18 +285,36 @@ async function logoImage(path: string): Promise<string[]> {
 	return [toDataUri(png)];
 }
 
-/** Name of the site and the main providers, which are the ones with an order */
-export async function previewSite(): Promise<Response> {
-	const render = async (): Promise<Preview> => {
-		const logos = providers.flatMap(({ logo, order }) =>
-			logo && order !== undefined ? logoImage(logo) : []
-		);
-		return {
-			image: await toPng(await drawSiteCard((await Promise.all(logos)).flat())),
-			type: 'image/png',
-			complete: true
-		};
-	};
+/** The main providers are the ones with an order, and the only ones on the still card */
+async function renderSite(format: CardFormat): Promise<Preview> {
+	const main = providers.filter(({ order }) => order !== undefined);
+	const others = providers.filter(({ order }) => order === undefined);
+	const groups = format === 'still' ? [main] : [main, ...splitRows(others)];
 
-	return toResponse(await remember('site', render, () => true), DAY);
+	const loaded = groups.map((group) =>
+		Promise.all(group.map(({ logo }) => (logo ? logoImage(logo) : [])))
+	);
+	const rows = (await Promise.all(loaded)).map((logos) => logos.flat());
+	const steps = rotate(rows.filter((logos) => logos.length > 0));
+
+	return queued(async () => {
+		const cards = steps.map(({ rows }) => drawSiteCard(rows));
+		const delays = steps.map(({ delay }) => delay);
+
+		return cards.length > 1
+			? {
+					image: await toGif(cards, delays, sizes[format]),
+					type: 'image/gif',
+					complete: true
+				}
+			: {
+					image: await toPng(await (cards[0] ?? drawSiteCard([]))),
+					type: 'image/png',
+					complete: true
+				};
+	});
 }
+
+/** Name of the site and its providers, which take turns when it moves */
+export const previewSite = async (format: CardFormat): Promise<Response> =>
+	toResponse(await remember(`site:${format}`, () => renderSite(format)), DAY);

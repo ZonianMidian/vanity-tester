@@ -89,6 +89,7 @@ describe('page metadata', () => {
 		expect(cards('moving')).toEqual([`${url}.gif`]);
 		expect(cards('small')).toEqual([`${url}.gif?small`]);
 		expect(cards('still')).toEqual([`${url}.png`]);
+		expect(renderHead('/', 'Vanity Tester')).toContain(`${origin}/og/default.gif`);
 	});
 
 	it('links every language and keeps the one of the address', () => {

@@ -1,4 +1,5 @@
 import { samplePages, FRAME_TIME, MAX_FRAMES, asWebp } from './images';
+import { splitRows, rotate } from './rotation';
 import { describe, expect, it } from 'vitest';
 import { expandGradients } from './paint';
 
@@ -25,6 +26,21 @@ describe('samplePages', () => {
 
 	it('cuts the long ones', () => {
 		expect(samplePages(Array(500).fill(FRAME_TIME))).toHaveLength(MAX_FRAMES);
+	});
+});
+
+describe('rotation of the providers', () => {
+	const logos = Array.from({ length: 32 }, (_, i) => `logo ${i}`);
+
+	it('shows every logo at rest once per loop', () => {
+		const steps = rotate(splitRows(logos));
+		const resting = steps.filter(({ rows }) => rows.length === 1);
+		expect(resting.flatMap(({ rows }) => rows[0].map(({ image }) => image))).toEqual(logos);
+		expect(resting[0]).toBe(steps[0]);
+	});
+
+	it('stays still with a single row', () => {
+		expect(rotate(splitRows(logos.slice(0, 5)))).toHaveLength(1);
 	});
 });
 

@@ -537,12 +537,15 @@ paths:
                 '429': { $ref: '#/components/responses/ImageRateLimited' }
                 '500': { $ref: '#/components/responses/ImageError' }
 
-    /og/default.png:
+    /og/default.{type}:
         get:
             tags: [Images]
             operationId: getSiteImage
             summary: Default site preview
+            description: The GIF rotates through every provider, the PNG shows the main ones.
             parameters:
+                - $ref: '#/components/parameters/type'
+                - $ref: '#/components/parameters/small'
                 - $ref: '#/components/parameters/ifNoneMatch'
             responses:
                 '200': { $ref: '#/components/responses/SiteImage' }
@@ -762,10 +765,14 @@ components:
                 Cache-Control: { schema: { type: string, const: 'public, max-age=86400' } }
                 ETag: { $ref: '#/components/headers/ETag' }
             content:
+                image/gif:
+                    schema: { type: string, format: binary }
+                    examples:
+                        animated: { externalValue: /og/default.gif }
                 image/png:
                     schema: { type: string, format: binary }
                     examples:
-                        site: { externalValue: /og/default.png }
+                        still: { externalValue: /og/default.png }
         InvalidUser:
             description: Invalid Twitch login or ID.
             content:

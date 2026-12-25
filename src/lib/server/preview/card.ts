@@ -1,4 +1,5 @@
 import type { PaintStyle, Badge } from '#lib/types/cosmetics.ts';
+import type { PosedLogo } from './rotation';
 
 import font from '@fontsource/inter/files/inter-latin-700-normal.woff?inline';
 import logo from '../../../../static/favicon-96x96.png?inline';
@@ -124,7 +125,19 @@ export function drawCard(card: Card): Promise<string> {
 	]);
 }
 
-export const drawSiteCard = (logos: string[]): Promise<string> =>
+const drawLogos = (logos: PosedLogo[]) =>
+	box(
+		{ position: 'absolute', width: '100%', justifyContent: 'center', gap: 34 },
+		logos.map(({ image, scale, opacity }) =>
+			box(
+				{ width: LOGO_SIZE, height: LOGO_SIZE, transform: `scale(${scale})`, opacity },
+				opacity > 0 && picture(image, LOGO_SIZE)
+			)
+		)
+	);
+
+/** The rows of logos are drawn on top of each other */
+export const drawSiteCard = (rows: PosedLogo[][]): Promise<string> =>
 	drawPage(
 		box({ flexDirection: 'column', alignItems: 'center', gap: 64 }, [
 			box({ alignItems: 'center', gap: 44, fontSize: 110, color: colors.text }, [
@@ -132,8 +145,8 @@ export const drawSiteCard = (logos: string[]): Promise<string> =>
 				SITE_NAME
 			]),
 			box(
-				{ gap: 34 },
-				logos.map((image) => picture(image, LOGO_SIZE))
+				{ position: 'relative', width: CONTENT_WIDTH, height: LOGO_SIZE },
+				rows.map(drawLogos)
 			)
 		])
 	);

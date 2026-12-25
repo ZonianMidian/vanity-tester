@@ -92,13 +92,12 @@
 
 	function imageOf(type: 'png' | 'gif'): string {
 		if (shared) return origin + shareImage(shared.id, type);
-		return origin + (user ? userImage(user.login, channel, type) : '/og/default.png');
+		return origin + (user ? userImage(user.login, channel, type) : `/og/default.${type}`);
 	}
 
 	const accepts = $derived(page.data.linkPreview);
-	const previews = $derived(
-		socialImages(imageOf('png'), data.movingPreview ? imageOf('gif') : null, accepts)
-	);
+	const moves = $derived(user || shared ? data.movingPreview : true);
+	const previews = $derived(socialImages(imageOf('png'), moves ? imageOf('gif') : null, accepts));
 
 	/** Discord sends no language when it opens the layout, but the link may have one */
 	const embed = $derived.by(() => {
