@@ -1,0 +1,27 @@
+{
+	"name": "BetterTTV",
+	"order": 2,
+	"logo": "/logos/bttv.svg",
+	"badgeOrder": [
+		"twitch/staff",
+		"twitch/role",
+		"twitch/subscriber",
+		"twitch/base",
+		"bttv/base",
+		"bttv/pro"
+	],
+	"paints": ["bttv"],
+	"channelBadges": false,
+	"font": "'Inter Variable', Roobert, sans-serif",
+	"fontSize": 13,
+	"lineHeight": 20,
+	"badgeSize": 18,
+	"dark": {
+		"background": "#18181B",
+		"text": "#D3D3D9"
+	},
+	"light": {
+		"background": "#FFFFFF",
+		"text": "#3B3B44"
+	}
+}

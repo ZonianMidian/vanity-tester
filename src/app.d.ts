@@ -1,0 +1,37 @@
+import type { MotionUpdates } from '#lib/types/cosmetics.ts';
+import type { LocaleInfo } from '#lib/types/common.ts';
+
+declare global {
+	const __VERSION__: string;
+	const __COMMIT__: string | null;
+
+	namespace App {
+		interface Error {
+			message: string;
+			status?: number;
+			source?: string;
+			key?: string;
+		}
+
+		interface Locals {
+			locale: string;
+			theme: 'dark' | 'light' | null;
+		}
+
+		interface PageData {
+			catalogMotion?: MotionUpdates;
+			lookMotion?: MotionUpdates;
+			locale: string;
+			/** Language of the `hl` parameter */
+			forcedLocale: string | null;
+			theme: 'dark' | 'light' | null;
+			locales: LocaleInfo[];
+		}
+	}
+
+	interface Window {
+		umami?: { track: (event: string, data?: Record<string, unknown>) => void };
+	}
+}
+
+export {};

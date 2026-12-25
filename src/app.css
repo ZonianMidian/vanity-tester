@@ -1,0 +1,528 @@
+@import 'tailwindcss';
+@plugin 'daisyui' {
+	themes: false;
+}
+
+@plugin 'daisyui/theme' {
+	name: 'dark';
+	default: false;
+	prefersdark: true;
+	color-scheme: dark;
+
+	--radius-selector: 0.25rem;
+	--radius-field: 0.5rem;
+	--radius-box: 0.5rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+
+	--color-primary: #d791ad;
+	--color-primary-content: #151021;
+	--color-secondary: #d5a6cd;
+	--color-secondary-content: #151021;
+	--color-accent: #a3a5dc;
+	--color-accent-content: #151021;
+	--color-neutral: #130e1e;
+	--color-neutral-content: #e3deee;
+
+	--color-success: #85c19a;
+	--color-success-content: #151021;
+	--color-warning: #e1d28d;
+	--color-warning-content: #151021;
+	--color-error: #dd807f;
+	--color-error-content: #151021;
+	--color-info: #e7bb8c;
+	--color-info-content: #151021;
+
+	--color-base-100: #211b30;
+	--color-base-200: #191325;
+	--color-base-300: #130f1e;
+	--color-base-content: #e3deee;
+
+	--color-contrast: white;
+	--muted: #b7afca;
+	--teal: #8bdcd6;
+	--peach: #e7bb8c;
+	--mauve: #cbb2f8;
+	--ink-primary: #f89ec3;
+	--ink-secondary: #eab8e2;
+	--ink-accent: #b0b3f6;
+	--ink-info: #f9c691;
+	--ink-success: #8ee0ab;
+	--ink-warning: #f0df90;
+	--ink-error: #f78181;
+	--ink-peach: #f9c691;
+	--ink-mauve: #cbb2f8;
+}
+
+@plugin 'daisyui/theme' {
+	name: 'light';
+	default: true;
+	prefersdark: false;
+	color-scheme: light;
+
+	--radius-selector: 0.25rem;
+	--radius-field: 0.5rem;
+	--radius-box: 0.5rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+
+	--color-primary: #e885af;
+	--color-primary-content: #191223;
+	--color-secondary: #a85398;
+	--color-secondary-content: #ffffff;
+	--color-accent: #6865ba;
+	--color-accent-content: #ffffff;
+	--color-neutral: #eeeaf4;
+	--color-neutral-content: #4a3f5c;
+
+	--color-success: #51a773;
+	--color-success-content: #191223;
+	--color-warning: #e1c661;
+	--color-warning-content: #191223;
+	--color-error: #bb424a;
+	--color-error-content: #ffffff;
+	--color-info: #f3b679;
+	--color-info-content: #191223;
+
+	--color-base-100: #f5f3f9;
+	--color-base-200: #eeeaf4;
+	--color-base-300: #e5e0ed;
+	--color-base-content: #4a3f5c;
+
+	--color-contrast: black;
+	--muted: #5f5570;
+	--teal: #2a9f9a;
+	--peach: #f3b679;
+	--mauve: #8259dc;
+	--ink-primary: #991b5e;
+	--ink-secondary: #8a2a7a;
+	--ink-accent: #5042b2;
+	--ink-info: #824915;
+	--ink-success: #0e5f36;
+	--ink-warning: #6a5205;
+	--ink-error: #a20222;
+	--ink-peach: #824915;
+	--ink-mauve: #6434b4;
+}
+
+@theme inline {
+	--color-muted: var(--muted);
+	--color-teal: var(--teal);
+	--color-peach: var(--peach);
+	--color-mauve: var(--mauve);
+	--color-ink-primary: var(--ink-primary);
+	--color-ink-secondary: var(--ink-secondary);
+	--color-ink-accent: var(--ink-accent);
+	--color-ink-info: var(--ink-info);
+	--color-ink-success: var(--ink-success);
+	--color-ink-warning: var(--ink-warning);
+	--color-ink-error: var(--ink-error);
+	--color-ink-peach: var(--ink-peach);
+	--color-ink-mauve: var(--ink-mauve);
+}
+
+@theme {
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	--shadow-popover: 0 8px 24px rgb(0 0 0 / 0.1);
+	--animate-reveal: reveal 160ms var(--ease-out);
+	--animate-popover: popover-in 160ms var(--ease-out);
+	--animate-tooltip: tooltip-in 160ms var(--ease-out);
+	--animate-badge-in: badge-in 150ms var(--ease-out);
+	--animate-tab-in: tab-in 160ms var(--ease-out) both;
+	--animate-icon-pop: icon-pop 180ms var(--ease-out) both;
+	--animate-rise: rise 320ms var(--ease-out) backwards;
+	--animate-pop: pop 200ms var(--ease-out);
+
+	@keyframes reveal {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@keyframes popover-in {
+		from {
+			opacity: 0;
+			transform: translateY(-4px);
+		}
+	}
+
+	@keyframes tooltip-in {
+		from {
+			opacity: 0;
+			transform: translateY(4px) scale(0.98);
+		}
+	}
+
+	@keyframes badge-in {
+		from {
+			opacity: 0;
+			scale: 0.95;
+		}
+	}
+
+	@keyframes tab-in {
+		from {
+			opacity: 0;
+			transform: translateY(4px);
+		}
+	}
+
+	@keyframes icon-pop {
+		from {
+			opacity: 0;
+			transform: scale(0.84) rotate(-10deg);
+		}
+	}
+
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+	}
+
+	@keyframes pop {
+		from {
+			opacity: 0;
+			scale: 0.6;
+		}
+	}
+}
+
+::-webkit-scrollbar {
+	width: 0.625rem;
+	height: 0.625rem;
+}
+
+::-webkit-scrollbar-button {
+	display: none;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+	background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+	border: 0.1875rem solid transparent;
+	border-radius: 9999px;
+	background: color-mix(in oklab, var(--color-base-content) 30%, transparent) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background-color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+}
+
+/* Chromium ignores ::-webkit-scrollbar when these are set, and with them it keeps the arrows */
+@supports not selector(::-webkit-scrollbar) {
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: color-mix(in oklab, var(--color-base-content) 30%, transparent) transparent;
+	}
+}
+
+:where(a, button, summary, select, textarea, input, [tabindex]:not([tabindex='-1'])):not(
+		.input input
+	):focus-visible,
+.input:has(input:focus-visible) {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+
+:where(a, summary):focus-visible {
+	border-radius: var(--radius-selector);
+}
+
+.input input::placeholder {
+	color: var(--muted);
+	opacity: 1;
+}
+
+.skeleton {
+	@apply bg-base-content/5;
+}
+
+html {
+	scroll-padding-top: 5rem;
+}
+
+.has-tooltip {
+	-webkit-touch-callout: none;
+	user-select: none;
+}
+
+.container-general {
+	@apply flex flex-col items-center justify-center px-4 py-5 xl:py-10 2xl:px-0;
+}
+
+.modal-box {
+	--radius-box: 1rem;
+	box-shadow: var(--shadow-popover);
+	border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+
+.modal,
+.modal-box,
+.btn {
+	transition-timing-function: var(--ease-out);
+}
+
+@utility btn-surface {
+	--btn-bg: var(--surface, var(--color-base-100));
+	--btn-border: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+
+	@media (hover: hover) {
+		&:hover {
+			--btn-bg: color-mix(
+				in oklab,
+				var(--surface, var(--color-base-100)),
+				var(--color-base-content) 10%
+			);
+			--btn-border: color-mix(in oklab, var(--color-base-content) 15%, transparent);
+		}
+	}
+}
+
+.toggle-primary:checked {
+	--input-color: color-mix(in oklab, var(--color-primary), var(--ink-primary) 40%);
+}
+
+@utility tint {
+	--btn-border: color-mix(in oklab, var(--tint, var(--color-primary)) 22%, transparent);
+	background-color: color-mix(in oklab, var(--tint, var(--color-primary)) 18%, transparent);
+	color: var(--tint-ink, var(--ink-primary));
+
+	@media (hover: hover) {
+		&:hover:not(:where([data-sliding] *)) {
+			background-color: color-mix(
+				in oklab,
+				var(--tint, var(--color-primary)) 24%,
+				transparent
+			);
+		}
+	}
+}
+
+@utility tint-info {
+	--tint: var(--color-info);
+	--tint-ink: var(--ink-info);
+}
+
+[data-theme='dark'] img[src$='ffz.svg'] {
+	filter: brightness(1000%);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) img[src$='ffz.svg'] {
+		filter: brightness(1000%);
+	}
+}
+
+/* Motion: everything below turns off with the motion setting or the system preference */
+
+@custom-variant still {
+	&:where([data-motion='off'] *) {
+		@slot;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&:where(:root:not([data-motion='on']) *) {
+			@slot;
+		}
+	}
+}
+
+@utility stagger {
+	animation: var(--animate-rise);
+	animation-delay: calc(min(var(--i, 0), 6) * 30ms);
+}
+
+@utility press {
+	transition-property:
+		color, background-color, border-color, box-shadow, transform, translate, scale;
+	transition-duration: 150ms;
+	transition-timing-function: var(--ease-out);
+
+	&:active:not(:disabled, [aria-disabled='true']) {
+		scale: 0.97;
+	}
+}
+
+@utility nudge {
+	transition-property: rotate, translate;
+	transition-duration: 200ms;
+	transition-timing-function: var(--ease-out);
+
+	@media (hover: hover) {
+		:where(.group):hover:not(:disabled, [aria-disabled='true']) & {
+			rotate: var(--nudge-rotate, 0deg);
+			translate: var(--nudge-x, 0) var(--nudge-y, 0);
+		}
+	}
+}
+
+@layer components {
+	.tooltip-card:popover-open {
+		animation: var(--animate-tooltip);
+	}
+
+	/* Texts that move when they don't fit, see `marquee.ts` */
+	.marquee {
+		display: block;
+		width: 100%;
+		min-width: 0;
+		overflow-x: clip;
+	}
+
+	.marquee-track,
+	.marquee-text {
+		display: block;
+	}
+
+	.marquee-text {
+		width: fit-content;
+		max-width: 100%;
+		margin-inline: auto;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.marquee-moving > .marquee-track {
+		width: max-content;
+		animation: marquee var(--marquee-time) ease-in-out infinite alternate;
+	}
+
+	.marquee-moving .marquee-text {
+		max-width: none;
+		overflow: visible;
+	}
+}
+
+@keyframes marquee {
+	0%,
+	15% {
+		transform: none;
+	}
+	85%,
+	100% {
+		transform: translateX(var(--marquee-distance));
+	}
+}
+
+:root[data-motion='off'],
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+	animation: none !important;
+	transition: none !important;
+	scroll-behavior: auto !important;
+}
+
+:root[data-motion='off'] .press:active {
+	scale: none;
+}
+
+:root[data-motion='off'] .nudge {
+	rotate: none;
+	translate: none;
+}
+
+/* The system setting applies unless the user turned animations on */
+@media (prefers-reduced-motion: reduce) {
+	:root:not([data-motion='on']),
+	:root:not([data-motion='on']) *,
+	:root:not([data-motion='on']) *::before,
+	:root:not([data-motion='on']) *::after {
+		animation: none !important;
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+
+	:root:not([data-motion='on']) .press:active {
+		scale: none;
+	}
+
+	:root:not([data-motion='on']) .nudge {
+		rotate: none;
+		translate: none;
+	}
+}
+
+/* App-specific styles follow */
+
+:root {
+	font-family: 'Inter Variable', sans-serif;
+	margin: 0;
+}
+
+[role='alert'].text-error {
+	color: color-mix(in oklab, var(--color-error) 92%, var(--color-contrast));
+}
+
+@utility veiled {
+	container-type: inline-size;
+
+	& > img {
+		filter: blur(20cqi);
+	}
+}
+
+@utility checkerboard {
+	background: repeating-conic-gradient(
+			color-mix(in oklab, var(--color-base-content) 14%, transparent) 0 25%,
+			transparent 0 50%
+		)
+		0 0 / 10px 10px;
+}
+
+@utility page-panel {
+	@apply bg-neutral border-base-content/10 mx-auto w-full max-w-7xl rounded-xl border p-4 sm:p-6;
+}
+
+/* Keep keyboard focus below the sticky name preview */
+main:has(.preview-stage) :focus-visible:not(dialog *) {
+	scroll-margin-top: 6rem;
+}
+
+.container-h {
+	@apply min-h-[calc(100dvh-4rem)];
+}
+
+.preview-stage {
+	container-type: inline-size;
+}
+
+.paint-text {
+	background-clip: text;
+	-webkit-background-clip: text;
+	background-size: 100% 100%;
+	background-position: center;
+	background-repeat: no-repeat;
+	-webkit-text-fill-color: transparent;
+	color: transparent;
+}
+
+[data-theme='light']
+	img:is([src$='jilchat.svg'], [src$='jiltv.svg'], [src$='satorino.svg'], [src$='7overlay.svg']) {
+	filter: brightness(25%);
+}
+
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme='dark'])
+		img:is(
+			[src$='jilchat.svg'],
+			[src$='jiltv.svg'],
+			[src$='satorino.svg'],
+			[src$='7overlay.svg']
+		) {
+		filter: brightness(25%);
+	}
+}

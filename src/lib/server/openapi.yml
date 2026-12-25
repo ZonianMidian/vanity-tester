@@ -1,0 +1,1355 @@
+openapi: 3.1.0
+info:
+    title: Vanity Tester
+    version: __VERSION__
+    description: |-
+        Browse Twitch chat badges and paints. Examples use shortened, illustrative catalogs.
+        A `ref` identifies one cosmetic, e.g. `twitch:vip/1` or `twitch:subscriber/3@39276140`.
+
+        - JSON and YAML GETs allow cross-origin reads. Send `Accept: application/json` to read the API root.
+        - By default, provider catalogs and identities refresh after an hour and user data after five minutes.
+          Stale copies can be served during a refresh or after an upstream failure.
+        - JSON requests share a limit of 120 per minute per IPv4 address or IPv6 /64.
+          Fresh lookups and share creation each have a separate additional limit of 10 per minute.
+          Limits are configurable. Images and the YAML document are exempt.
+        - Unknown API paths return 404 with `{"error":{"status":404,"message":"There is no endpoint here, they are documented in /api"}}`.
+    license:
+        name: AGPL-3.0
+        url: https://github.com/ZonianMidian/vanity-tester/blob/main/LICENSE
+externalDocs:
+    description: GitHub
+    url: https://github.com/ZonianMidian/vanity-tester
+servers:
+    - url: /
+tags:
+    - name: Cosmetics
+    - name: Users
+    - name: Shares
+    - name: Images
+    - name: Documentation
+
+paths:
+    /api/catalog:
+        get:
+            tags: [Cosmetics]
+            operationId: getCatalog
+            summary: Global badges and paints in provider order
+            description: Omits providers with no usable catalog. An empty list is valid.
+            parameters:
+                - $ref: '#/components/parameters/lang'
+                - $ref: '#/components/parameters/ifNoneMatch'
+            responses:
+                '200':
+                    description: Global badges and paints in provider order
+                    headers:
+                        Cache-Control: { $ref: '#/components/headers/FiveMinutes' }
+                        ETag: { $ref: '#/components/headers/ETag' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Catalog' }
+                            examples:
+                                catalog:
+                                    value:
+                                        providers:
+                                            - id: twitch
+                                              name: Twitch
+                                              website: https://twitch.tv
+                                              logo: /logos/twitch.svg
+                                              order: 1
+                                              slots: [staff, role, subscriber, base]
+                                              badges:
+                                                  - ref: 'twitch:vip/1'
+                                                    provider: twitch
+                                                    id: vip/1
+                                                    title: VIP
+                                                    image: https://static-cdn.jtvnw.net/badges/v1/b817aba4-fad8-49e2-b88a-7cc744dfa6ec/3
+                                                    slot: role
+                                              paints: []
+                                noCatalogs:
+                                    value: { providers: [] }
+                '304': { $ref: '#/components/responses/NotModified' }
+                '429': { $ref: '#/components/responses/TooManyRequests' }
+                '500': { $ref: '#/components/responses/InternalError' }
+
+    /api/providers:
+        get:
+            tags: [Cosmetics]
+            operationId: getProviders
+            summary: Enabled providers and global cosmetic counts
+            description: 'A provider without a usable catalog has `available: false` and both counts set to zero.'
+            parameters:
+                - $ref: '#/components/parameters/ifNoneMatch'
+            responses:
+                '200':
+                    description: Enabled providers and global cosmetic counts
+                    headers:
+                        Cache-Control: { $ref: '#/components/headers/OneMinute' }
+                        ETag: { $ref: '#/components/headers/ETag' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ProviderList' }
+                            examples:
+                                mixedAvailability:
+                                    value:
+                                        providers:
+                                            - id: bttv
+                                              name: BetterTTV
+                                              website: https://betterttv.com
+                                              logo: /logos/bttv.svg
+                                              order: 2
+                                              slots: [base, pro]
+                                              available: true
+                                              badges: 28
+                                              paints: 15
+                                            - id: chatterino
+                                              name: Chatterino
+                                              website: https://chatterino.com
+                                              logo: /logos/chatterino.svg
+                                              order: 7
+                                              slots: [base]
+                                              available: false
+                                              badges: 0
+                                              paints: 0
+                '304': { $ref: '#/components/responses/NotModified' }
+                '429': { $ref: '#/components/responses/TooManyRequests' }
+                '500': { $ref: '#/components/responses/InternalError' }
+
+    /api/providers/{id}:
+        get:
+            tags: [Cosmetics]
+            operationId: getProvider
+            summary: Global cosmetics from one provider
+            parameters:
+                - $ref: '#/components/parameters/provider'
+                - $ref: '#/components/parameters/lang'
+                - $ref: '#/components/parameters/ifNoneMatch'
+            responses:
+                '200':
+                    description: Global cosmetics from one provider
+                    headers:
+                        Cache-Control: { $ref: '#/components/headers/FiveMinutes' }
+                        ETag: { $ref: '#/components/headers/ETag' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Provider' }
+                            examples:
+                                betterTTV:
+                                    value:
+                                        id: bttv
+                                        name: BetterTTV
+                                        website: https://betterttv.com
+                                        logo: /logos/bttv.svg
+                                        order: 2
+                                        slots: [base, pro]
+                                        badges:
+                                            - ref: 'bttv:1'
+                                              provider: bttv
+                                              id: '1'
+                                              title: BetterTTV Developer
+                                              image: https://cdn.betterttv.net/badges/developer.svg
+                                              slot: base
+                                              count: 12
+                                        paints:
+                                            - ref: 'bttv:midas'
+                                              provider: bttv
+                                              id: midas
+                                              title: Midas
+                                              style:
+                                                  image: 'url("https://raw.githubusercontent.com/night/BetterTTV/master/src/assets/username_effects/midas.png")'
+                                                  filter: null
+                                                  opacity: null
+                                                  layout:
+                                                      position: center
+                                                      size: 96px 96px
+                                                      repeat: repeat
+                                                  motion:
+                                                      duration: 16000
+                                                      easing: linear
+                                                      frames:
+                                                          - { offset: 0, position: 0px 0px }
+                                                          - { offset: 1, position: -96px -96px }
+                                                  outline: '#674911'
+                                              animated: true
+                '304': { $ref: '#/components/responses/NotModified' }
+                '404': { $ref: '#/components/responses/ProviderNotFound' }
+                '429': { $ref: '#/components/responses/TooManyRequests' }
+                '500': { $ref: '#/components/responses/InternalError' }
+                '503': { $ref: '#/components/responses/ProviderUnavailable' }
+
+    /api/channels/{channel}:
+        get:
+            tags: [Cosmetics]
+            operationId: getChannel
+            summary: Channel badges and replacement images
+            description: A provider failure can leave the list incomplete.
+            parameters:
+                - $ref: '#/components/parameters/channel'
+                - $ref: '#/components/parameters/lang'
+                - $ref: '#/components/parameters/ifNoneMatch'
+            responses:
+                '200':
+                    description: Channel badges and replacement images
+                    headers:
+                        Cache-Control: { $ref: '#/components/headers/FiveMinutes' }
+                        ETag: { $ref: '#/components/headers/ETag' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Channel' }
+                            examples:
+                                channelBadges:
+                                    value:
+                                        channel:
+                                            {
+                                                id: '39276140',
+                                                login: rubius,
+                                                name: Rubius,
+                                                color: '#8A2BE2',
+                                                avatar: null
+                                            }
+                                        badges:
+                                            - ref: 'twitch:vip/1@39276140'
+                                              provider: twitch
+                                              id: vip/1
+                                              title: VIP
+                                              slot: role
+                                              channel: rubius
+                                              image: https://static-cdn.jtvnw.net/badges/v1/b817aba4-fad8-49e2-b88a-7cc744dfa6ec/3
+                                        overrides:
+                                            'twitch:vip/1':
+                                                provider: ffz
+                                                image: https://cdn.frankerfacez.com/room-badge/vip/39276140/4
+                '304': { $ref: '#/components/responses/NotModified' }
+                '400': { $ref: '#/components/responses/InvalidUser' }
+                '404': { $ref: '#/components/responses/UserNotFound' }
+                '429': { $ref: '#/components/responses/TooManyRequests' }
+                '500': { $ref: '#/components/responses/InternalError' }
+                '503': { $ref: '#/components/responses/IdentityUnavailable' }
+
+    /api/users/{user}:
+        get:
+            tags: [Users]
+            operationId: getUser
+            summary: Owned and active cosmetics by provider
+            description: Only includes providers with resolved cosmetics. With a channel, active badges and paints reflect that channel.
+            parameters:
+                - $ref: '#/components/parameters/user'
+                - $ref: '#/components/parameters/inChannel'
+                - $ref: '#/components/parameters/fresh'
+                - $ref: '#/components/parameters/lang'
+                - $ref: '#/components/parameters/ifNoneMatch'
+            responses:
+                '200':
+                    description: Owned and active cosmetics by provider
+                    headers:
+                        Cache-Control: { $ref: '#/components/headers/UserCache' }
+                        ETag: { $ref: '#/components/headers/ETag' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/UserLook' }
+                            examples:
+                                global:
+                                    value:
+                                        user:
+                                            {
+                                                id: '39276140',
+                                                login: rubius,
+                                                name: Rubius,
+                                                color: '#8A2BE2',
+                                                avatar: null
+                                            }
+                                        channel: null
+                                        providers:
+                                            - id: bttv
+                                              name: BetterTTV
+                                              badges: []
+                                              paints:
+                                                  - ref: 'bttv:flare'
+                                                    provider: bttv
+                                                    id: flare
+                                                    title: Flare
+                                                    active: true
+                                                    style:
+                                                        image: 'linear-gradient(75deg, transparent 40%, color-mix(in srgb, var(--user-color) 20%, white) 50%, transparent 60%)'
+                                                        filter: null
+                                                        opacity: null
+                                                        layout:
+                                                            position: 200% center, center
+                                                            size: 200% 100%, 100% 100%
+                                                            repeat: no-repeat
+                                                        motion:
+                                                            duration: 8000
+                                                            easing: linear
+                                                            frames:
+                                                                - {
+                                                                      offset: 0,
+                                                                      position: 200% center,
+                                                                      center
+                                                                  }
+                                                                - {
+                                                                      offset: 0.5,
+                                                                      position: -200% center,
+                                                                      center
+                                                                  }
+                                                                - {
+                                                                      offset: 1,
+                                                                      position: -200% center,
+                                                                      center
+                                                                  }
+                                        failed: []
+                                partialChannelLookup:
+                                    value:
+                                        user:
+                                            {
+                                                id: '39276140',
+                                                login: rubius,
+                                                name: Rubius,
+                                                color: '#8A2BE2',
+                                                avatar: null
+                                            }
+                                        channel:
+                                            channel:
+                                                {
+                                                    id: '39276140',
+                                                    login: rubius,
+                                                    name: Rubius,
+                                                    color: '#8A2BE2',
+                                                    avatar: null
+                                                }
+                                            badges: []
+                                            overrides: {}
+                                        providers: []
+                                        failed: [twitch, bttv]
+                '304': { $ref: '#/components/responses/NotModified' }
+                '400': { $ref: '#/components/responses/InvalidUser' }
+                '404': { $ref: '#/components/responses/UserNotFound' }
+                '429': { $ref: '#/components/responses/TooManyRequests' }
+                '500': { $ref: '#/components/responses/InternalError' }
+                '503': { $ref: '#/components/responses/IdentityUnavailable' }
+
+    /api/users/{user}/identity:
+        get:
+            tags: [Users]
+            operationId: getIdentity
+            summary: Twitch ID, login, display name, chat color and avatar
+            parameters:
+                - $ref: '#/components/parameters/user'
+                - $ref: '#/components/parameters/ifNoneMatch'
+            responses:
+                '200':
+                    description: Twitch ID, login, display name, chat color and avatar
+                    headers:
+                        Cache-Control: { $ref: '#/components/headers/FiveMinutes' }
+                        ETag: { $ref: '#/components/headers/ETag' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Identity' }
+                            examples:
+                                rubius:
+                                    value:
+                                        id: '39276140'
+                                        login: rubius
+                                        name: Rubius
+                                        color: '#8A2BE2'
+                                        avatar: https://static-cdn.jtvnw.net/user-default-pictures-uv/15940e24-450f-451b-871d-cd4ee94a0d3b-profile_image-300x300.png
+                '304': { $ref: '#/components/responses/NotModified' }
+                '400': { $ref: '#/components/responses/InvalidUser' }
+                '404': { $ref: '#/components/responses/UserNotFound' }
+                '429': { $ref: '#/components/responses/TooManyRequests' }
+                '500': { $ref: '#/components/responses/InternalError' }
+                '503': { $ref: '#/components/responses/IdentityUnavailable' }
+
+    /api/shares:
+        post:
+            tags: [Shares]
+            operationId: createShare
+            summary: Create or reuse a short link
+            description: Same-origin browser requests only. The server ignores unresolved references, keeps the first badge per slot and reuses identical snapshots.
+            requestBody:
+                required: true
+                description: Up to 128 KiB of UTF-8 JSON.
+                content:
+                    application/json:
+                        schema: { $ref: '#/components/schemas/ShareRequest' }
+                        examples:
+                            global:
+                                value:
+                                    name: Rubius
+                                    user: 'id:39276140'
+                                    color: '#8A2BE2'
+                                    badges: ['twitch:vip/1']
+                                    paint: 'bttv:midas'
+                            custom:
+                                value:
+                                    name: Rubius
+                                    user: rubius
+                                    channel: null
+                                    color: '#8A2BE2'
+                                    badges: ['custom:star']
+                                    paint: 'custom:gold'
+                                    overrides: false
+                                    custom:
+                                        badges:
+                                            - id: star
+                                              title: Star
+                                              description: Favorite
+                                              url: https://example.org/star.png
+                                        paints:
+                                            - id: gold
+                                              title: Gold
+                                              design:
+                                                  { color: -2686721, gradients: [], shadows: [] }
+            responses:
+                '201':
+                    description: Create or reuse a short link
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ShortLink' }
+                            examples:
+                                link:
+                                    value: { id: 3wHJ8sT, url: https://example.org/s/3wHJ8sT }
+                '400': { $ref: '#/components/responses/InvalidShare' }
+                '413': { $ref: '#/components/responses/TooLarge' }
+                '429': { $ref: '#/components/responses/TooManyRequests' }
+                '500': { $ref: '#/components/responses/InternalError' }
+
+    /api/shares/{id}:
+        get:
+            tags: [Shares]
+            operationId: getShare
+            summary: Saved look with current user and channel names
+            description: The snapshot includes unworn custom cosmetics. Deleted or unavailable accounts can appear as null.
+            parameters:
+                - $ref: '#/components/parameters/share'
+                - $ref: '#/components/parameters/ifNoneMatch'
+            responses:
+                '200':
+                    description: Saved look with current user and channel names
+                    headers:
+                        Cache-Control: { $ref: '#/components/headers/OneHour' }
+                        ETag: { $ref: '#/components/headers/ETag' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/Share' }
+                            examples:
+                                custom:
+                                    value:
+                                        id: 3wHJ8sT
+                                        name: Rubius
+                                        user: { id: '39276140', login: rubius, name: Rubius }
+                                        channel: null
+                                        color: '#8A2BE2'
+                                        badges:
+                                            - ref: 'custom:star'
+                                              provider: custom
+                                              id: star
+                                              title: Star
+                                              description: Favorite
+                                              slot: star
+                                              image: 'https://wsrv.nl/?url=https%3A%2F%2Fexample.org%2Fstar.png&n=-1&w=72&h=72&fit=inside'
+                                        paint:
+                                            ref: 'custom:gold'
+                                            provider: custom
+                                            id: gold
+                                            title: Gold
+                                            style:
+                                                image: 'linear-gradient(#FFD700, #FFD700)'
+                                                filter: null
+                                                opacity: null
+                                                layout:
+                                                    {
+                                                        position: '0% 0%',
+                                                        size: '100% 100%',
+                                                        repeat: no-repeat
+                                                    }
+                                        overrides: false
+                                        custom:
+                                            badges:
+                                                - {
+                                                      id: star,
+                                                      title: Star,
+                                                      description: Favorite,
+                                                      url: https://example.org/star.png
+                                                  }
+                                            paints:
+                                                - id: gold
+                                                  title: Gold
+                                                  design:
+                                                      {
+                                                          color: -2686721,
+                                                          gradients: [],
+                                                          shadows: []
+                                                      }
+                                        createdAt: '2026-12-14T14:32:00.000Z'
+                                plain:
+                                    value:
+                                        id: 4rB7tXk
+                                        name: Rubius
+                                        user: null
+                                        channel: null
+                                        color: '#8A2BE2'
+                                        badges: []
+                                        paint: null
+                                        overrides: false
+                                        custom: { badges: [], paints: [] }
+                                        createdAt: '2026-12-14T14:32:00.000Z'
+                '304': { $ref: '#/components/responses/NotModified' }
+                '404': { $ref: '#/components/responses/ShareNotFound' }
+                '429': { $ref: '#/components/responses/TooManyRequests' }
+                '500': { $ref: '#/components/responses/InternalError' }
+
+    /og/u/{login}.{type}:
+        get:
+            tags: [Images]
+            operationId: getUserImage
+            summary: Preview of the active look
+            description: Ignores an invalid or unavailable optional channel. Complete previews cache for 600 seconds, incomplete ones for 60.
+            parameters:
+                - $ref: '#/components/parameters/login'
+                - $ref: '#/components/parameters/c'
+                - $ref: '#/components/parameters/type'
+                - $ref: '#/components/parameters/ifNoneMatch'
+            responses:
+                '200': { $ref: '#/components/responses/Image' }
+                '304': { $ref: '#/components/responses/NotModified' }
+                '400': { $ref: '#/components/responses/ImageInvalidUser' }
+                '404': { $ref: '#/components/responses/UserImageNotFound' }
+                '500': { $ref: '#/components/responses/ImageError' }
+                '503': { $ref: '#/components/responses/ImageUnavailable' }
+
+    /og/s/{id}.{type}:
+        get:
+            tags: [Images]
+            operationId: getShareImage
+            summary: Preview of a saved look
+            description: Complete previews cache for one day, incomplete ones for 60 seconds.
+            parameters:
+                - $ref: '#/components/parameters/share'
+                - $ref: '#/components/parameters/type'
+                - $ref: '#/components/parameters/ifNoneMatch'
+            responses:
+                '200': { $ref: '#/components/responses/Image' }
+                '304': { $ref: '#/components/responses/NotModified' }
+                '404': { $ref: '#/components/responses/ShareImageNotFound' }
+                '500': { $ref: '#/components/responses/ImageError' }
+
+    /og/default.png:
+        get:
+            tags: [Images]
+            operationId: getSiteImage
+            summary: Default site preview
+            parameters:
+                - $ref: '#/components/parameters/ifNoneMatch'
+            responses:
+                '200': { $ref: '#/components/responses/SiteImage' }
+                '304': { $ref: '#/components/responses/NotModified' }
+                '500': { $ref: '#/components/responses/ImageError' }
+
+    /api:
+        get:
+            tags: [Documentation]
+            operationId: getApi
+            summary: Version and documentation URLs
+            description: Requests that prefer HTML open Swagger UI. JSON responses use `no-store`.
+            responses:
+                '200':
+                    description: Version and documentation URLs
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/ApiInfo' }
+                            examples:
+                                metadata:
+                                    value:
+                                        name: Vanity Tester
+                                        version: '__VERSION__'
+                                        documentation: https://example.org/api
+                                        openapi: https://example.org/api/openapi.yml
+                '429': { $ref: '#/components/responses/TooManyRequests' }
+                '500': { $ref: '#/components/responses/InternalError' }
+
+    /api/openapi.yml:
+        get:
+            tags: [Documentation]
+            operationId: getOpenApi
+            summary: OpenAPI document used by Swagger UI
+            parameters:
+                - $ref: '#/components/parameters/ifNoneMatch'
+            responses:
+                '200':
+                    description: OpenAPI document used by Swagger UI
+                    headers:
+                        Cache-Control: { $ref: '#/components/headers/FiveMinutes' }
+                        ETag: { $ref: '#/components/headers/ETag' }
+                    content:
+                        application/yaml:
+                            schema: { type: string }
+                            examples:
+                                document:
+                                    summary: Download the full YAML document
+                                    externalValue: /api/openapi.yml
+                '304': { $ref: '#/components/responses/NotModified' }
+
+components:
+    parameters:
+        lang:
+            name: lang
+            in: query
+            description: Localize supported badge titles. Unsupported languages fall back to English.
+            schema: { type: string, default: en }
+            example: es
+        ifNoneMatch:
+            name: If-None-Match
+            in: header
+            description: ETag of the cached representation.
+            schema: { type: string }
+        provider:
+            name: id
+            in: path
+            required: true
+            schema: { type: string }
+            example: bttv
+        user:
+            name: user
+            in: path
+            required: true
+            schema: { $ref: '#/components/schemas/Account' }
+            examples:
+                login: { value: rubius }
+                id: { value: 'id:39276140' }
+        login:
+            name: login
+            in: path
+            required: true
+            schema: { $ref: '#/components/schemas/Account' }
+            example: rubius
+        channel:
+            name: channel
+            in: path
+            required: true
+            schema: { $ref: '#/components/schemas/Account' }
+            example: rubius
+        inChannel:
+            name: channel
+            in: query
+            description: Include channel badges and the user's active selection there.
+            schema: { $ref: '#/components/schemas/Account' }
+            example: rubius
+        c:
+            name: c
+            in: query
+            description: Preview the user's selection in this channel.
+            schema: { $ref: '#/components/schemas/Account' }
+            example: rubius
+        fresh:
+            name: fresh
+            in: query
+            description: |-
+                `1` or `true` requests a refresh of identity, user and channel entries aged 30 seconds or more.
+                Global catalogs keep their normal cache policy. Older copies can still be served on failure.
+                The HTTP response uses `no-store`. Other values use normal caching.
+            schema: { type: string }
+            examples:
+                forceRefresh: { value: '1' }
+                normal: { value: '0' }
+        share:
+            name: id
+            in: path
+            required: true
+            schema: { type: string }
+            example: 3wHJ8sT
+        type:
+            name: type
+            in: path
+            required: true
+            description: A GIF request returns PNG for a static look or if animation fails.
+            schema: { type: string, enum: [gif, png] }
+            example: png
+
+    headers:
+        ETag:
+            description: Validator for these response bytes.
+            schema: { type: string }
+        OneMinute:
+            schema: { type: string, const: 'public, max-age=60' }
+        FiveMinutes:
+            schema: { type: string, const: 'public, max-age=300' }
+        OneHour:
+            schema: { type: string, const: 'public, max-age=3600' }
+        UserCache:
+            description: Fresh responses omit the ETag.
+            schema: { type: string, enum: ['public, max-age=60', no-store] }
+
+    responses:
+        NotModified:
+            description: The ETag matches the cached response. No body.
+            headers:
+                ETag: { $ref: '#/components/headers/ETag' }
+                Cache-Control: { schema: { type: string } }
+        Image:
+            description: Rendered preview with custom images blurred.
+            headers:
+                Cache-Control: { schema: { type: string } }
+                ETag: { $ref: '#/components/headers/ETag' }
+            content:
+                image/gif:
+                    schema: { type: string, format: binary }
+                    examples:
+                        animated: { externalValue: /og/u/rubius.gif }
+                image/png:
+                    schema: { type: string, format: binary }
+                    examples:
+                        still: { externalValue: /og/u/rubius.png }
+        SiteImage:
+            description: Site preview cached for one day.
+            headers:
+                Cache-Control: { schema: { type: string, const: 'public, max-age=86400' } }
+                ETag: { $ref: '#/components/headers/ETag' }
+            content:
+                image/png:
+                    schema: { type: string, format: binary }
+                    examples:
+                        site: { externalValue: /og/default.png }
+        InvalidUser:
+            description: Invalid Twitch login or ID.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/Error' }
+                    examples:
+                        invalidAccount:
+                            value:
+                                {
+                                    error:
+                                        {
+                                            status: 400,
+                                            message: 'That is not a valid Twitch username or ID'
+                                        }
+                                }
+        UserNotFound:
+            description: User or requested channel not found.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/Error' }
+                    examples:
+                        unknownAccount:
+                            value:
+                                {
+                                    error:
+                                        {
+                                            status: 404,
+                                            message: 'There is no Twitch user with that name or ID'
+                                        }
+                                }
+        ProviderNotFound:
+            description: Unknown or disabled provider.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/Error' }
+                    examples:
+                        unknownProvider:
+                            value:
+                                {
+                                    error:
+                                        {
+                                            status: 404,
+                                            message: 'There is no provider with that ID'
+                                        }
+                                }
+        ProviderUnavailable:
+            description: No usable catalog for this provider.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/Error' }
+                    examples:
+                        catalogUnavailable:
+                            value:
+                                {
+                                    error:
+                                        {
+                                            status: 503,
+                                            message: 'BetterTTV is not available right now'
+                                        }
+                                }
+        IdentityUnavailable:
+            description: No identity available from the upstream services or cache.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/Error' }
+                    examples:
+                        lookupUnavailable:
+                            value:
+                                {
+                                    error:
+                                        { status: 503, message: 'IVR is not available right now' }
+                                }
+        InvalidShare:
+            description: Malformed JSON or invalid look.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/Error' }
+                    examples:
+                        invalidLook:
+                            value:
+                                {
+                                    error:
+                                        {
+                                            status: 400,
+                                            message: 'The body does not describe a look'
+                                        }
+                                }
+        TooLarge:
+            description: Request body exceeds 128 KiB.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/Error' }
+                    examples:
+                        oversizedBody:
+                            value: { error: { status: 413, message: 'The body is too large' } }
+        ShareNotFound:
+            description: Unknown short link.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/Error' }
+                    examples:
+                        unknownShare:
+                            value:
+                                { error: { status: 404, message: 'There is no look with that ID' } }
+        TooManyRequests:
+            description: A per-minute limit was exceeded.
+            headers:
+                Retry-After:
+                    required: true
+                    description: Seconds until the next minute.
+                    schema: { type: integer, minimum: 1, maximum: 60 }
+                    example: 23
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/Error' }
+                    examples:
+                        rateLimited:
+                            value:
+                                {
+                                    error:
+                                        {
+                                            status: 429,
+                                            message: 'Too many requests, try again later'
+                                        }
+                                }
+        InternalError:
+            description: Unexpected server error.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/Error' }
+                    examples:
+                        internalError:
+                            value: { error: { status: 500, message: 'Internal error' } }
+        ImageInvalidUser:
+            description: Invalid Twitch login or ID.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ImageError' }
+                    examples:
+                        invalidAccount:
+                            value: { status: 400, message: 'error.username', key: error.username }
+                text/html:
+                    schema: { type: string }
+        UserImageNotFound:
+            description: Unknown user or unsupported image type.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ImageError' }
+                    examples:
+                        unknownUser:
+                            value:
+                                {
+                                    status: 404,
+                                    message: 'error.user_not_found',
+                                    key: error.user_not_found
+                                }
+                        unsupportedType:
+                            value: { status: 404, message: 'Error: 404' }
+                text/html:
+                    schema: { type: string }
+        ShareImageNotFound:
+            description: Unknown short link or unsupported image type.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ImageError' }
+                    examples:
+                        unknownShare:
+                            value:
+                                {
+                                    status: 404,
+                                    message: 'error.share_not_found',
+                                    key: error.share_not_found
+                                }
+                        unsupportedType:
+                            value: { status: 404, message: 'Error: 404' }
+                text/html:
+                    schema: { type: string }
+        ImageUnavailable:
+            description: Identity lookup failed.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ImageError' }
+                    examples:
+                        lookupUnavailable:
+                            value: { status: 503, message: 'IVR | 503', source: IVR }
+                text/html:
+                    schema: { type: string }
+        ImageError:
+            description: Unexpected preview error.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/ImageError' }
+                    examples:
+                        internalError:
+                            value: { status: 500, message: 'Internal Error' }
+                text/html:
+                    schema: { type: string }
+
+    schemas:
+        ApiInfo:
+            type: object
+            required: [name, version, documentation, openapi]
+            properties:
+                name: { type: string }
+                version: { type: string }
+                documentation: { type: string, format: uri }
+                openapi: { type: string, format: uri }
+        Account:
+            type: string
+            description: Twitch login with optional @ prefix, or a numeric ID prefixed with `id:`.
+            pattern: '^(@?\w{1,25}|[iI][dD]:[0-9]{1,20})$'
+            example: rubius
+        ShortLink:
+            type: object
+            required: [id, url]
+            properties:
+                id: { type: string }
+                url: { type: string, format: uri }
+        ProviderList:
+            type: object
+            required: [providers]
+            properties:
+                providers:
+                    type: array
+                    items: { $ref: '#/components/schemas/ProviderSummary' }
+        ImageError:
+            type: object
+            required: [status, message]
+            properties:
+                status: { type: integer }
+                message: { type: string }
+                key: { type: string }
+                source: { type: string }
+        Badge:
+            type: object
+            required: [ref, provider, id, title, image, slot]
+            properties:
+                ref: { type: string, example: 'twitch:vip/1' }
+                provider: { type: string, example: twitch }
+                id: { type: string, example: vip/1 }
+                title: { type: string, example: VIP }
+                description: { type: string }
+                image: { type: string, format: uri }
+                slot:
+                    type: string
+                    description: Badges of the same provider and slot replace each other
+                    example: role
+                color:
+                    type: string
+                    description: Background painted behind transparent images
+                channel:
+                    type: string
+                    description: Login of the channel it belongs to
+                count: { $ref: '#/components/schemas/Count' }
+                animated:
+                    type: boolean
+                    description: Whether the image has frames. Omitted if it could not be read.
+        Paint:
+            type: object
+            required: [ref, provider, id, title, style]
+            properties:
+                ref: { type: string, example: 'bttv:midas' }
+                provider: { type: string, example: bttv }
+                id: { type: string, example: midas }
+                title: { type: string, example: Midas }
+                description: { type: string }
+                style: { $ref: '#/components/schemas/PaintStyle' }
+                count: { $ref: '#/components/schemas/Count' }
+                animated:
+                    type: boolean
+                    description: Whether the background moves or has frames. Omitted if unknown.
+        Count:
+            type: integer
+            description: Number of known owners. Omitted if unknown.
+            example: 42
+        PaintStyle:
+            type: object
+            required: [image, filter, opacity]
+            properties:
+                image:
+                    type: string
+                    description: CSS `background-image`, over the color of the user (`var(--user-color)`)
+                filter: { type: [string, 'null'], description: CSS `filter` }
+                opacity: { type: [number, 'null'] }
+                repeat:
+                    type: string
+                    enum: [x]
+                    description: The texture is as tall as the name and repeats to the sides
+                motion:
+                    type: object
+                    description: Endless `background-position` animation
+                    required: [duration, easing, frames]
+                    properties:
+                        duration: { type: number, description: Milliseconds per loop }
+                        easing: { type: string, description: CSS `animation-timing-function` }
+                        frames:
+                            type: array
+                            items:
+                                type: object
+                                required: [offset, position]
+                                properties:
+                                    offset: { type: number, minimum: 0, maximum: 1 }
+                                    position:
+                                        { type: string, description: CSS `background-position` }
+                outline: { type: string, description: Color of the line around the letters }
+                layout:
+                    type: object
+                    description: CSS lists with one value for each layer of `image`
+                    required: [position, size, repeat]
+                    properties:
+                        position: { type: string, description: CSS `background-position` }
+                        size: { type: string, description: CSS `background-size` }
+                        repeat: { type: string, description: CSS `background-repeat` }
+        ProviderInfo:
+            type: object
+            required: [id, name, website, logo, order, slots]
+            properties:
+                id: { type: string, example: bttv }
+                name: { type: string, example: BetterTTV }
+                website: { type: string, format: uri }
+                logo: { type: [string, 'null'], example: /logos/bttv.svg }
+                order:
+                    type: [integer, 'null']
+                    description: Position in the lists. The ones without it go last, by name.
+                    example: 2
+                slots:
+                    type: array
+                    description: Groups of badges that can be worn together, from left to right
+                    items: { type: string }
+        ProviderSummary:
+            allOf:
+                - $ref: '#/components/schemas/ProviderInfo'
+                - type: object
+                  required: [available, badges, paints]
+                  properties:
+                      available:
+                          { type: boolean, description: A live or cached catalog is available. }
+                      badges: { type: integer }
+                      paints: { type: integer }
+        Provider:
+            allOf:
+                - $ref: '#/components/schemas/ProviderInfo'
+                - type: object
+                  required: [badges, paints]
+                  properties:
+                      badges:
+                          type: array
+                          items: { $ref: '#/components/schemas/Badge' }
+                      paints:
+                          type: array
+                          items: { $ref: '#/components/schemas/Paint' }
+        Catalog:
+            type: object
+            required: [providers]
+            properties:
+                providers:
+                    type: array
+                    items: { $ref: '#/components/schemas/Provider' }
+        Identity:
+            type: object
+            required: [id, login, name, color, avatar]
+            properties:
+                id: { type: string, example: '39276140' }
+                login: { type: string, example: rubius }
+                name: { type: string, example: Rubius }
+                color: { type: [string, 'null'], example: '#8A2BE2' }
+                avatar: { type: [string, 'null'], format: uri }
+        Channel:
+            type: object
+            required: [channel, badges, overrides]
+            properties:
+                channel: { $ref: '#/components/schemas/Identity' }
+                badges:
+                    type: array
+                    items: { $ref: '#/components/schemas/Badge' }
+                overrides:
+                    type: object
+                    description: Images used in place of other badges, by their reference
+                    additionalProperties:
+                        type: object
+                        required: [provider, image]
+                        properties:
+                            provider: { type: string, example: ffz }
+                            image: { type: string, format: uri }
+                            color: { type: string }
+        UserLook:
+            type: object
+            required: [user, channel, providers, failed]
+            properties:
+                user: { $ref: '#/components/schemas/Identity' }
+                channel:
+                    oneOf:
+                        - $ref: '#/components/schemas/Channel'
+                        - type: 'null'
+                providers:
+                    type: array
+                    items:
+                        type: object
+                        required: [id, name, badges, paints]
+                        properties:
+                            id: { type: string, example: bttv }
+                            name: { type: string, example: BetterTTV }
+                            badges:
+                                type: array
+                                items:
+                                    allOf:
+                                        - $ref: '#/components/schemas/Badge'
+                                        - $ref: '#/components/schemas/Wearable'
+                            paints:
+                                type: array
+                                items:
+                                    allOf:
+                                        - $ref: '#/components/schemas/Paint'
+                                        - $ref: '#/components/schemas/Wearable'
+                failed:
+                    type: array
+                    description: Provider IDs whose per-user lookup failed
+                    items: { type: string }
+        Wearable:
+            type: object
+            required: [active]
+            properties:
+                active:
+                    type: boolean
+                    description: Whether the user is wearing it, in the channel if there is one
+        CustomId:
+            type: string
+            pattern: '^[\w-]{1,32}$'
+            description: Unique within the badge list or paint list.
+        CustomBadgeInput:
+            type: object
+            required: [id, url]
+            properties:
+                id: { $ref: '#/components/schemas/CustomId' }
+                title: { type: string, description: Trimmed to 32 characters. }
+                description: { type: string, description: Trimmed to 160 characters. }
+                url:
+                    type: string
+                    format: uri
+                    maxLength: 500
+                    description: HTTP or HTTPS image URL without credentials. Images are proxied through wsrv.nl.
+        CustomBadge:
+            allOf:
+                - $ref: '#/components/schemas/CustomBadgeInput'
+                - type: object
+                  required: [title, description]
+                  properties:
+                      title: { type: string, maxLength: 32 }
+                      description: { type: string, maxLength: 160 }
+        Pair:
+            type: array
+            items: { type: number }
+            minItems: 2
+            maxItems: 2
+        PackedColor:
+            type: integer
+            minimum: -2147483648
+            maximum: 4294967295
+            description: Packed 32-bit RGBA. Saved colors use signed integers.
+        PaintLayer:
+            type: object
+            required: [function]
+            properties:
+                function:
+                    { type: string, enum: [LINEAR_GRADIENT, RADIAL_GRADIENT, CONIC_GRADIENT, URL] }
+                canvas_repeat:
+                    { type: string, enum: [no-repeat, repeat, repeat-x, repeat-y, round, space] }
+                size: { $ref: '#/components/schemas/Pair' }
+                at: { $ref: '#/components/schemas/Pair' }
+                repeat: { type: boolean }
+                angle: { type: number }
+                shape: { type: string, enum: [circle, ellipse] }
+                image_url: { type: string, description: Empty for gradients. }
+                stops:
+                    type: array
+                    description: Only the first 12 stops are read.
+                    items:
+                        type: object
+                        required: [at, color]
+                        properties:
+                            at: { type: number, minimum: 0, maximum: 1 }
+                            color: { $ref: '#/components/schemas/PackedColor' }
+        PaintShadow:
+            type: object
+            required: [color]
+            properties:
+                x_offset: { type: number }
+                y_offset: { type: number }
+                radius: { type: number }
+                color: { $ref: '#/components/schemas/PackedColor' }
+        PaintDesign:
+            type: object
+            description: 7TV paint design. The server clamps numbers and reads up to five layers and five shadows.
+            properties:
+                color:
+                    oneOf:
+                        - $ref: '#/components/schemas/PackedColor'
+                        - type: 'null'
+                gradients:
+                    type: array
+                    items: { $ref: '#/components/schemas/PaintLayer' }
+                shadows:
+                    type: array
+                    items: { $ref: '#/components/schemas/PaintShadow' }
+        CustomPaintInput:
+            type: object
+            required: [id, design]
+            properties:
+                id: { $ref: '#/components/schemas/CustomId' }
+                title: { type: string, description: Trimmed to 32 characters. }
+                design: { $ref: '#/components/schemas/PaintDesign' }
+        CustomPaint:
+            allOf:
+                - $ref: '#/components/schemas/CustomPaintInput'
+                - type: object
+                  required: [title]
+                  properties:
+                      title: { type: string, maxLength: 32 }
+                      design:
+                          type: object
+                          required: [color, gradients, shadows]
+                          properties:
+                              gradients:
+                                  type: array
+                                  maxItems: 5
+                                  items:
+                                      type: object
+                                      required:
+                                          [
+                                              function,
+                                              canvas_repeat,
+                                              size,
+                                              at,
+                                              repeat,
+                                              angle,
+                                              shape,
+                                              image_url,
+                                              stops
+                                          ]
+                                      properties:
+                                          stops: { type: array, maxItems: 12 }
+                                          angle: { type: integer, minimum: -360, maximum: 360 }
+                              shadows:
+                                  type: array
+                                  maxItems: 5
+                                  items:
+                                      type: object
+                                      required: [x_offset, y_offset, radius, color]
+        CustomInput:
+            type: object
+            description: Include unworn items too. Use `custom:<id>` to wear a badge or paint.
+            properties:
+                badges:
+                    type: array
+                    maxItems: 10
+                    items: { $ref: '#/components/schemas/CustomBadgeInput' }
+                paints:
+                    type: array
+                    maxItems: 10
+                    items: { $ref: '#/components/schemas/CustomPaintInput' }
+        CustomCosmetics:
+            type: object
+            required: [badges, paints]
+            properties:
+                badges:
+                    type: array
+                    maxItems: 10
+                    items: { $ref: '#/components/schemas/CustomBadge' }
+                paints:
+                    type: array
+                    maxItems: 10
+                    items: { $ref: '#/components/schemas/CustomPaint' }
+        OptionalAccount:
+            type: [string, 'null']
+            maxLength: 30
+            description: Twitch login or ID such as `id:39276140`. Omit when the look needs no account-specific badges.
+        ShareRequest:
+            type: object
+            required: [name, color, badges]
+            properties:
+                name:
+                    type: string
+                    maxLength: 100
+                    description: Keeps up to 25 letters (A-Z or a-z), digits and underscores. Defaults to UserName if empty.
+                user: { $ref: '#/components/schemas/OptionalAccount' }
+                channel: { $ref: '#/components/schemas/OptionalAccount' }
+                color:
+                    type: string
+                    pattern: '^#?([\da-fA-F]{3}|[\da-fA-F]{6})$'
+                    example: '#8A2BE2'
+                badges:
+                    type: array
+                    maxItems: 50
+                    items: { type: string, maxLength: 200 }
+                paint: { type: [string, 'null'], maxLength: 200 }
+                overrides:
+                    type: boolean
+                    default: false
+                    description: Apply the channel's replacement images.
+                custom:
+                    oneOf:
+                        - $ref: '#/components/schemas/CustomInput'
+                        - type: 'null'
+        UserReference:
+            type: object
+            required: [id, login, name]
+            properties:
+                id: { type: string, description: 'It never changes, unlike the login' }
+                login: { type: string }
+                name: { type: string }
+        Share:
+            type: object
+            required: [id, name, user, channel, color, badges, paint, overrides, custom, createdAt]
+            properties:
+                id: { type: string }
+                name: { type: string, maxLength: 25 }
+                user:
+                    oneOf:
+                        - $ref: '#/components/schemas/UserReference'
+                        - type: 'null'
+                channel:
+                    oneOf:
+                        - $ref: '#/components/schemas/UserReference'
+                        - type: 'null'
+                color: { type: string }
+                badges:
+                    type: array
+                    items: { $ref: '#/components/schemas/Badge' }
+                paint:
+                    oneOf:
+                        - $ref: '#/components/schemas/Paint'
+                        - type: 'null'
+                overrides: { type: boolean }
+                custom: { $ref: '#/components/schemas/CustomCosmetics' }
+                createdAt: { type: string, format: date-time }
+        Error:
+            type: object
+            required: [error]
+            properties:
+                error:
+                    type: object
+                    required: [status, message]
+                    properties:
+                        status: { type: integer, example: 404 }
+                        message: { type: string }

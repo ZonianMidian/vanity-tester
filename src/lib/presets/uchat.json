@@ -1,0 +1,37 @@
+{
+	"name": "UChat",
+	"logo": "/logos/uchat.svg",
+	"badgeOrder": [
+		"uchat/base",
+		"twitch/staff",
+		"twitch/role",
+		"twitch/subscriber",
+		"twitch/base",
+		"chatterino/base",
+		"ffz/bot",
+		"ffz/base",
+		"bttv/base",
+		"turtegbot/base",
+		"7tv/base",
+		"polandbot/base",
+		"dankchat/base",
+		"bluzyrino/founder",
+		"bluzyrino/donor",
+		"bluzyrino/special",
+		"enhancer/base"
+	],
+	"paints": ["7tv"],
+	"channelBadges": true,
+	"font": "Geist, 'Inter Variable', sans-serif",
+	"fontSize": 20,
+	"lineHeight": 24,
+	"badgeSize": 20,
+	"dark": {
+		"background": "#0a0a0a",
+		"text": "#FFFFFF"
+	},
+	"light": {
+		"background": "#FFFFFF",
+		"text": "#0a0a0a"
+	}
+}

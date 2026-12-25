@@ -1,0 +1,250 @@
+{
+	"language": "English",
+	"common": {
+		"error": "Error",
+		"select_language": "Select language",
+		"close": "Close",
+		"menu": "Menu",
+		"retry": "Try again",
+		"back_home": "Browse full catalog",
+		"translate": "Translate this site",
+		"cancel": "Cancel",
+		"clear": "Clear",
+		"skip_to_content": "Skip to content",
+		"navigation": "Main navigation"
+	},
+	"theme": {
+		"label": "Theme",
+		"system": "System",
+		"dark": "Dark",
+		"light": "Light"
+	},
+	"settings": {
+		"label": "Settings",
+		"on": "On",
+		"off": "Off"
+	},
+	"status": {
+		"400": "Bad Request",
+		"404": "Not Found",
+		"429": "Too Many Requests",
+		"500": "Internal Server Error",
+		"503": "Service Unavailable"
+	},
+	"error": {
+		"unknown": "Unknown error",
+		"username": "Invalid Twitch username",
+		"channel": "Invalid Twitch channel name",
+		"user_not_found": "Twitch user not found",
+		"share_not_found": "Shared look not found",
+		"share_invalid": "That look can't be shared",
+		"share_too_large": "That look is too large to share"
+	},
+	"lookup": {
+		"user": "User",
+		"channel": "Channel",
+		"submit": "Load",
+		"loading": "Loading",
+		"user_clear": "Clear user",
+		"channel_clear": "Clear channel",
+		"results": "{heading}: {badges}, {paints}"
+	},
+	"preview": {
+		"region": "Chat vanity preview",
+		"name_label": "Preview name",
+		"badges_label": "Worn badges",
+		"badge_hint": "{title} - click to remove, use left and right arrows to reorder"
+	},
+	"toolbar": {
+		"badges": "Badges",
+		"paints": "Paints",
+		"owned": "Owned",
+		"everything": "All",
+		"view_label": "What to show",
+		"mode_label": "Catalog mode",
+		"search": "Search badges or paints",
+		"search_clear": "Clear search",
+		"providers": "Providers",
+		"providers_all": "Show all",
+		"providers_none": "Hide all",
+		"providers_order_hint": "Drag to reorder.",
+		"providers_move": "Move {name}",
+		"providers_moved": "{name}, position {position} of {total}",
+		"providers_order_reset": "Reset order",
+		"sort": "Sort",
+		"sort_default": "Default",
+		"sort_name_asc": "Name: A to Z",
+		"sort_name_desc": "Name: Z to A",
+		"sort_users_desc": "Most users",
+		"sort_users_asc": "Fewest users",
+		"format": "Format",
+		"format_all": "All",
+		"format_animated": "Animated",
+		"format_static": "Static",
+		"release": "Release",
+		"release_all": "All",
+		"release_published": "Published",
+		"release_unpublished": "Unpublished",
+		"color": "Name color",
+		"color_value": "Color value",
+		"color_area": "Saturation and brightness",
+		"color_area_value": "Saturation {saturation}%, brightness {brightness}%",
+		"color_hue": "Hue",
+		"color_format": "Color format",
+		"color_presets": "Twitch colors",
+		"reset": "Reset",
+		"clear": "Clear",
+		"share": "Share",
+		"filters": "Filters",
+		"options_title": "Options & filters",
+		"user_count": "User count",
+		"user_count_hint": "Shows how many users have each badge and paint, when possible.",
+		"paint_names": "Paint names",
+		"paint_names_hint": "Shows each paint's name instead of the preview name.",
+		"animations": "Animations",
+		"animations_hint": "Transitions and motion. Follows your system setting by default.",
+		"channel_badges": "FrankerFaceZ badges",
+		"channel_badges_hint": "Uses this channel's FrankerFaceZ badges instead of Twitch's.",
+		"reset_hint": "Restore the user's current look.",
+		"clear_hint": "Remove all badges, paint, and custom color."
+	},
+	"section": {
+		"owned_of_total": "{owned} of {total} owned",
+		"owned": "Owned",
+		"count_badges": "{count, plural, one {# badge} other {# badges}}",
+		"count_paints": "{count, plural, one {# paint} other {# paints}}",
+		"users": "{count, plural, one {{amount} user} other {{amount} users}}"
+	},
+	"notice": {
+		"missing_channel": "Channel \"{channel}\" could not be found.",
+		"failed_providers": "Could not check: {providers}."
+	},
+	"empty": {
+		"search_title": "No matches for \"{query}\"",
+		"no_owned_badges": "{user} has no unlocked badges here.",
+		"no_owned_paints": "{user} has no unlocked paints here.",
+		"show_everything": "Show all",
+		"all_hidden": "All providers are hidden.",
+		"nothing": "Nothing to display."
+	},
+	"share": {
+		"title": "Share this look",
+		"creating": "Creating short link...",
+		"link_label": "Short link",
+		"copy": "Copy",
+		"copied": "Copied",
+		"failed": "Could not create a share link.",
+		"rate_limited": "Too many links created. Wait a moment and try again.",
+		"include_inactive": "Include inactive custom items ({count})",
+		"custom_summary": "The link includes {badges, plural, =0 {no custom badges} one {# custom badge} other {# custom badges}} and {paints, plural, =0 {no custom paints} one {# custom paint} other {# custom paints}}."
+	},
+	"seo": {
+		"description": "Try on badges, paints and colors from Twitch, 7TV, BetterTTV, FrankerFaceZ, Chatterino and more, and see how your name looks in chat.",
+		"title": "Twitch badges and paints previewer",
+		"user": {
+			"title": "{user}'s badges and paints",
+			"title_channel": "{user} in {channel}'s chat",
+			"description": "See every chat badge and paint {user} has unlocked on Twitch, 7TV, BetterTTV, FrankerFaceZ and more, and try new combinations.",
+			"wearing": "Badges and paint {user} is wearing"
+		},
+		"share": {
+			"title": "\"{name}\"’s look",
+			"description": "{name} put together this look with {count, plural, =0 {no badges} one {# badge} other {# badges}}. Open it and try your own.",
+			"title_channel": "\"{name}\"’s look in \"{channel}\""
+		},
+		"api": {
+			"title": "API documentation",
+			"description": "Explore the Vanity Tester API, try requests for providers, badges, paints, Twitch users, channels and shared looks, and download the OpenAPI specification."
+		}
+	},
+	"chat": {
+		"title": "Preview",
+		"message": "This is how it looks in {chat}",
+		"preset": "Preset",
+		"background": "Change background",
+		"all": "All",
+		"message_all": "This is how it looks with every provider"
+	},
+	"badge": {
+		"subscriber": "Subscriber",
+		"subscriber_for": "Subscriber: {duration}",
+		"stv_subscriber": "7TV Subscriber",
+		"enhancer_supporter": "{duration} supporter",
+		"tier": "{name} (Tier {tier})",
+		"bits": "{count, plural, one {{amount} Bit} other {{amount} Bits}}"
+	},
+	"custom": {
+		"section": "Custom",
+		"create_badge": "Create badge",
+		"create_paint": "Create paint",
+		"edit_badge": "Edit badge",
+		"edit_paint": "Edit paint",
+		"limit": "Up to {max}. Delete one to create another.",
+		"edit": "Edit {title}",
+		"delete": "Delete {title}",
+		"delete_confirm": "Delete “{title}”?",
+		"irreversible": "This can't be undone.",
+		"remove": "Delete",
+		"add": "Add",
+		"save": "Save",
+		"image_url": "Image link",
+		"invalid_url": "Invalid link",
+		"broken_image": "Could not load image",
+		"title_label": "Name (optional)",
+		"description_label": "Description (optional)",
+		"opacity": "Opacity",
+		"base_color": "Base color",
+		"base_color_hint": "Replaces the user's name color.",
+		"layers": "Layers",
+		"layers_hint": "The first one goes on top.",
+		"layer": "Layer {number}",
+		"add_layer": "Add layer",
+		"move_up": "Move up",
+		"move_down": "Move down",
+		"types": {
+			"LINEAR_GRADIENT": "Linear gradient",
+			"RADIAL_GRADIENT": "Radial gradient",
+			"CONIC_GRADIENT": "Conic gradient",
+			"URL": "Image"
+		},
+		"angle": "Angle",
+		"shape": "Shape",
+		"shapes": {
+			"circle": "Circle",
+			"ellipse": "Ellipse"
+		},
+		"repeat_gradient": "Repeat",
+		"stop": "Color {number}",
+		"position": "Position",
+		"add_stop": "Add color",
+		"layout": "Position and size",
+		"tiling": "Tiles",
+		"repeats": {
+			"none": "None",
+			"all": "All",
+			"round": "Fitted",
+			"space": "Spaced"
+		},
+		"x": "Horizontal",
+		"y": "Vertical",
+		"width": "Width",
+		"height": "Height",
+		"blur": "Blur",
+		"shadows": "Shadows",
+		"shadow": "Shadow {number}",
+		"add_shadow": "Add shadow",
+		"export": "Export",
+		"import": "Import",
+		"code": "Code",
+		"apply": "Apply",
+		"code_invalid": "Invalid code",
+		"notice_title": "Third-party content",
+		"notice": "This look includes badges or paints made by someone else. Vanity Tester is not responsible for their content.",
+		"notice_accept": "Got it"
+	},
+	"footer": {
+		"disclaimer": "We are not affiliated with any streaming platform or third-party badge service. We simply collect publicly accessible information for educational and informational purposes.",
+		"translated_by": "Translated by",
+		"translator_username": "ZonianMidian"
+	}
+}

@@ -1,0 +1,29 @@
+config.json
+
+# Local database
+/data
+
+# General
+**/node_modules
+**/.svelte-kit
+**/.vscode
+**/.output
+**/build
+**/dist
+
+# Env
+**/.env
+**/.env.*
+
+# Vite
+**/vite.config.js.timestamp-*
+**/vite.config.ts.timestamp-*
+
+# Package Managers
+**/pnpm-lock.yaml
+**/pnpm-workspace.yaml
+**/package-lock.json
+**/yarn.lock
+**/.yarnrc.yml
+**/bun.lockb
+**/bunfig.toml

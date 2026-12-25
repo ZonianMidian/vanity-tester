@@ -1,0 +1,20 @@
+{
+	"name": "7TV",
+	"order": 5,
+	"logo": "/logos/7tv.svg",
+	"badgeOrder": ["twitch/staff", "twitch/role", "twitch/subscriber", "twitch/base", "7tv/base"],
+	"paints": ["7tv"],
+	"channelBadges": false,
+	"font": "'Inter Variable', Roobert, sans-serif",
+	"fontSize": 13,
+	"lineHeight": 20,
+	"badgeSize": 18,
+	"dark": {
+		"background": "#18181B",
+		"text": "#D3D3D9"
+	},
+	"light": {
+		"background": "#FFFFFF",
+		"text": "#3B3B44"
+	}
+}

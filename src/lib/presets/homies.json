@@ -1,0 +1,31 @@
+{
+	"name": "Homies",
+	"logo": "/logos/homies.svg",
+	"badgeOrder": [
+		"twitch/staff",
+		"twitch/role",
+		"twitch/subscriber",
+		"twitch/base",
+		"chatterino/base",
+		"ffz/base",
+		"ffz/bot",
+		"bttv/pro",
+		"7tv/base",
+		"homies/user",
+		"homies/base"
+	],
+	"paints": ["7tv"],
+	"channelBadges": true,
+	"font": "'Segoe UI', system-ui, sans-serif",
+	"fontSize": "10pt",
+	"lineHeight": 20,
+	"badgeSize": 18,
+	"dark": {
+		"background": "#191919",
+		"text": "#FFFFFF"
+	},
+	"light": {
+		"background": "#FFFFFF",
+		"text": "#000000"
+	}
+}

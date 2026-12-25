@@ -1,0 +1,26 @@
+{
+	"name": "DankChat",
+	"order": 9,
+	"logo": "/logos/dankchat.svg",
+	"badgeOrder": [
+		"twitch/staff",
+		"twitch/role",
+		"twitch/subscriber",
+		"twitch/base",
+		"dankchat/base"
+	],
+	"paints": [],
+	"channelBadges": true,
+	"font": "Roboto, system-ui, sans-serif",
+	"fontSize": 14,
+	"lineHeight": 21,
+	"badgeSize": 18,
+	"dark": {
+		"background": "#1D1D1F",
+		"text": "#E1E1E3"
+	},
+	"light": {
+		"background": "#F8F8FA",
+		"text": "#232325"
+	}
+}

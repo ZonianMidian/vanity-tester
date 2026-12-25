@@ -1,0 +1,30 @@
+{
+	"name": "Chatsen",
+	"order": 10,
+	"logo": "/logos/chatsen.svg",
+	"badgeOrder": [
+		"twitch/staff",
+		"twitch/role",
+		"twitch/subscriber",
+		"twitch/base",
+		"chatsen",
+		"7tv/base",
+		"bttv/base",
+		"ffz/base",
+		"dankchat/base"
+	],
+	"paints": [],
+	"channelBadges": false,
+	"font": "Roboto, system-ui, sans-serif",
+	"fontSize": 14,
+	"lineHeight": 20,
+	"badgeSize": 20,
+	"dark": {
+		"background": "#1A1C19",
+		"text": "#E2E3DD"
+	},
+	"light": {
+		"background": "#FCFDF7",
+		"text": "#1A1C19"
+	}
+}

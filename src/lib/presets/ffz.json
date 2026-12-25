@@ -1,0 +1,28 @@
+{
+	"name": "FrankerFaceZ",
+	"order": 3,
+	"logo": "/logos/ffz.svg",
+	"badgeOrder": [
+		"twitch/staff",
+		"twitch/role",
+		"ffz/bot",
+		"ffz/base",
+		"ffzap/base",
+		"twitch/subscriber",
+		"twitch/base"
+	],
+	"paints": [],
+	"channelBadges": true,
+	"font": "'Inter Variable', Roobert, sans-serif",
+	"fontSize": 13,
+	"lineHeight": 20,
+	"badgeSize": 18,
+	"dark": {
+		"background": "#18181B",
+		"text": "#D3D3D9"
+	},
+	"light": {
+		"background": "#FFFFFF",
+		"text": "#3B3B44"
+	}
+}

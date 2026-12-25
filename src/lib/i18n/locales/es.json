@@ -1,0 +1,250 @@
+{
+	"language": "Español",
+	"common": {
+		"error": "Error",
+		"select_language": "Seleccionar idioma",
+		"close": "Cerrar",
+		"menu": "Menú",
+		"retry": "Reintentar",
+		"back_home": "Ver catálogo completo",
+		"translate": "Traduce esta web",
+		"cancel": "Cancelar",
+		"clear": "Borrar",
+		"skip_to_content": "Saltar al contenido",
+		"navigation": "Navegación principal"
+	},
+	"theme": {
+		"label": "Tema",
+		"system": "Sistema",
+		"dark": "Oscuro",
+		"light": "Claro"
+	},
+	"settings": {
+		"label": "Ajustes",
+		"on": "Activadas",
+		"off": "Desactivadas"
+	},
+	"status": {
+		"400": "Solicitud incorrecta",
+		"404": "No encontrado",
+		"429": "Demasiadas solicitudes",
+		"500": "Error interno del servidor",
+		"503": "Servicio no disponible"
+	},
+	"error": {
+		"unknown": "Error desconocido",
+		"username": "Nombre de usuario de Twitch no válido",
+		"channel": "Nombre de canal de Twitch no válido",
+		"user_not_found": "No se encontró ese usuario de Twitch",
+		"share_not_found": "No se encontró este estilo compartido",
+		"share_invalid": "Ese estilo no se puede compartir",
+		"share_too_large": "Ese estilo es demasiado grande para compartirlo"
+	},
+	"lookup": {
+		"user": "Usuario",
+		"channel": "Canal",
+		"submit": "Cargar",
+		"loading": "Cargando",
+		"user_clear": "Borrar usuario",
+		"channel_clear": "Borrar canal",
+		"results": "{heading}: {badges}, {paints}"
+	},
+	"preview": {
+		"region": "Vista previa en el chat",
+		"name_label": "Nombre de vista previa",
+		"badges_label": "Insignias puestas",
+		"badge_hint": "{title} - clic para quitar, usa las flechas izquierda y derecha para reordenar"
+	},
+	"toolbar": {
+		"badges": "Insignias",
+		"paints": "Pinturas",
+		"owned": "Obtenidas",
+		"everything": "Todas",
+		"view_label": "Qué mostrar",
+		"mode_label": "Modo del catálogo",
+		"search": "Buscar insignias o pinturas",
+		"search_clear": "Limpiar búsqueda",
+		"providers": "Proveedores",
+		"providers_all": "Mostrar todos",
+		"providers_none": "Ocultar todos",
+		"providers_order_hint": "Arrastra para reordenar.",
+		"providers_move": "Mover {name}",
+		"providers_moved": "{name}, posición {position} de {total}",
+		"providers_order_reset": "Restablecer orden",
+		"sort": "Ordenar",
+		"sort_default": "Por defecto",
+		"sort_name_asc": "Nombre: A a Z",
+		"sort_name_desc": "Nombre: Z a A",
+		"sort_users_desc": "Más usuarios",
+		"sort_users_asc": "Menos usuarios",
+		"format": "Formato",
+		"format_all": "Todos",
+		"format_animated": "Animados",
+		"format_static": "Estáticos",
+		"release": "Publicación",
+		"release_all": "Todos",
+		"release_published": "Publicados",
+		"release_unpublished": "Sin publicar",
+		"color": "Color del nombre",
+		"color_value": "Valor del color",
+		"color_area": "Saturación y brillo",
+		"color_area_value": "Saturación {saturation} %, brillo {brightness} %",
+		"color_hue": "Tono",
+		"color_format": "Formato del color",
+		"color_presets": "Colores de Twitch",
+		"reset": "Restablecer",
+		"clear": "Limpiar",
+		"share": "Compartir",
+		"filters": "Filtros",
+		"options_title": "Opciones y filtros",
+		"user_count": "Número de usuarios",
+		"user_count_hint": "Muestra cuántos usuarios tienen cada insignia y pintura, cuando sea posible.",
+		"paint_names": "Nombres de pinturas",
+		"paint_names_hint": "Muestra el nombre de cada pintura en lugar del nombre de vista previa.",
+		"animations": "Animaciones",
+		"animations_hint": "Transiciones y movimiento. Por defecto sigue la configuración del sistema.",
+		"channel_badges": "Insignias de FrankerFaceZ",
+		"channel_badges_hint": "Usa las insignias de FrankerFaceZ del canal en lugar de las de Twitch.",
+		"reset_hint": "Restaura el estilo actual del usuario.",
+		"clear_hint": "Quita todas las insignias, la pintura y el color personalizado."
+	},
+	"section": {
+		"owned_of_total": "{owned} de {total} obtenidas",
+		"owned": "Obtenida",
+		"count_badges": "{count, plural, one {# insignia} other {# insignias}}",
+		"count_paints": "{count, plural, one {# pintura} other {# pinturas}}",
+		"users": "{count, plural, one {{amount} usuario} other {{amount} usuarios}}"
+	},
+	"notice": {
+		"missing_channel": "No se encontró el canal «{channel}».",
+		"failed_providers": "No se pudo consultar: {providers}."
+	},
+	"empty": {
+		"search_title": "Sin resultados para «{query}»",
+		"no_owned_badges": "{user} no tiene insignias desbloqueadas aquí.",
+		"no_owned_paints": "{user} no tiene pinturas desbloqueadas aquí.",
+		"show_everything": "Ver todas",
+		"all_hidden": "Todos los proveedores están ocultos.",
+		"nothing": "No hay nada que mostrar."
+	},
+	"share": {
+		"title": "Compartir este estilo",
+		"creating": "Creando enlace corto...",
+		"link_label": "Enlace corto",
+		"copy": "Copiar",
+		"copied": "Copiado",
+		"failed": "No se pudo crear el enlace.",
+		"rate_limited": "Demasiados enlaces seguidos. Espera un momento e inténtalo de nuevo.",
+		"include_inactive": "Incluir elementos personalizados inactivos ({count})",
+		"custom_summary": "El enlace incluye {badges, plural, =0 {ninguna insignia personalizada} one {# insignia personalizada} other {# insignias personalizadas}} y {paints, plural, =0 {ningún paint personalizado} one {# paint personalizado} other {# paints personalizados}}."
+	},
+	"seo": {
+		"description": "Prueba insignias, pinturas y colores de Twitch, 7TV, BetterTTV, FrankerFaceZ, Chatterino y más, y mira cómo se ve tu nombre en el chat.",
+		"title": "Probador de insignias y pinturas de Twitch",
+		"user": {
+			"title": "Insignias y pinturas de {user}",
+			"title_channel": "{user} en el chat de {channel}",
+			"description": "Mira todas las insignias y pinturas que {user} ha desbloqueado en Twitch, 7TV, BetterTTV, FrankerFaceZ y más, y prueba nuevas combinaciones.",
+			"wearing": "Insignias y pintura que lleva {user}"
+		},
+		"share": {
+			"title": "Estilo de \"{name}\"",
+			"description": "{name} armó este estilo con {count, plural, =0 {ninguna insignia} one {# insignia} other {# insignias}}. Ábrelo y prueba el tuyo.",
+			"title_channel": "Estilo de \"{name}\" en \"{channel}\""
+		},
+		"api": {
+			"title": "Documentación de la API",
+			"description": "Explora la API de Vanity Tester, prueba consultas de proveedores, insignias, pinturas, usuarios de Twitch, canales y estilos compartidos, y descarga la especificación OpenAPI."
+		}
+	},
+	"chat": {
+		"title": "Vista previa",
+		"message": "Así se ve en {chat}",
+		"preset": "Preset",
+		"background": "Cambiar fondo",
+		"all": "Todos",
+		"message_all": "Así se ve con todos los proveedores"
+	},
+	"badge": {
+		"subscriber": "Suscriptor",
+		"subscriber_for": "Suscriptor: {duration}",
+		"stv_subscriber": "Suscriptor de 7TV",
+		"enhancer_supporter": "Supporter de {duration}",
+		"tier": "{name} (Nivel {tier})",
+		"bits": "{count, plural, one {{amount} Bit} other {{amount} Bits}}"
+	},
+	"custom": {
+		"section": "Personalizado",
+		"create_badge": "Crear insignia",
+		"create_paint": "Crear pintura",
+		"edit_badge": "Editar insignia",
+		"edit_paint": "Editar pintura",
+		"limit": "Máximo {max}. Elimina uno para crear otro.",
+		"edit": "Editar {title}",
+		"delete": "Eliminar {title}",
+		"delete_confirm": "¿Eliminar «{title}»?",
+		"irreversible": "No se puede deshacer.",
+		"remove": "Eliminar",
+		"add": "Añadir",
+		"save": "Guardar",
+		"image_url": "Enlace de la imagen",
+		"invalid_url": "Enlace no válido",
+		"broken_image": "No se pudo cargar la imagen",
+		"title_label": "Nombre (opcional)",
+		"description_label": "Descripción (opcional)",
+		"opacity": "Opacidad",
+		"base_color": "Color base",
+		"base_color_hint": "Sustituye el color del nombre.",
+		"layers": "Capas",
+		"layers_hint": "La primera queda encima.",
+		"layer": "Capa {number}",
+		"add_layer": "Añadir capa",
+		"move_up": "Subir",
+		"move_down": "Bajar",
+		"types": {
+			"LINEAR_GRADIENT": "Degradado lineal",
+			"RADIAL_GRADIENT": "Degradado radial",
+			"CONIC_GRADIENT": "Degradado cónico",
+			"URL": "Imagen"
+		},
+		"angle": "Ángulo",
+		"shape": "Forma",
+		"shapes": {
+			"circle": "Círculo",
+			"ellipse": "Elipse"
+		},
+		"repeat_gradient": "Repetir",
+		"stop": "Color {number}",
+		"position": "Posición",
+		"add_stop": "Añadir color",
+		"layout": "Posición y tamaño",
+		"tiling": "Mosaico",
+		"repeats": {
+			"none": "Ninguno",
+			"all": "Completo",
+			"round": "Ajustado",
+			"space": "Espaciado"
+		},
+		"x": "Horizontal",
+		"y": "Vertical",
+		"width": "Ancho",
+		"height": "Alto",
+		"blur": "Desenfoque",
+		"shadows": "Sombras",
+		"shadow": "Sombra {number}",
+		"add_shadow": "Añadir sombra",
+		"export": "Exportar",
+		"import": "Importar",
+		"code": "Código",
+		"apply": "Aplicar",
+		"code_invalid": "Código no válido",
+		"notice_title": "Contenido de terceros",
+		"notice": "Este estilo incluye insignias o pinturas creadas por otra persona. Vanity Tester no se hace responsable de su contenido.",
+		"notice_accept": "Entendido"
+	},
+	"footer": {
+		"disclaimer": "No estamos afiliados a ninguna plataforma de streaming ni a servicios de insignias de terceros. Simplemente recopilamos información accesible públicamente con fines educativos e informativos.",
+		"translated_by": "Traducido por",
+		"translator_username": "ZonianMidian"
+	}
+}

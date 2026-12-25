@@ -1,0 +1,30 @@
+{
+	"name": "Limerino",
+	"logo": "/logos/limerino.svg",
+	"badgeOrder": [
+		"twitch/staff",
+		"twitch/role",
+		"twitch/subscriber",
+		"twitch/base",
+		"limerino/base",
+		"7tv/base",
+		"bttv/base",
+		"bttv/pro",
+		"ffz/base",
+		"ffz/bot"
+	],
+	"paints": ["7tv"],
+	"channelBadges": false,
+	"font": "'Segoe UI', system-ui, sans-serif",
+	"fontSize": 14,
+	"lineHeight": 21,
+	"badgeSize": 18,
+	"dark": {
+		"background": "#121212",
+		"text": "#FFFFFF"
+	},
+	"light": {
+		"background": "#FFFFFF",
+		"text": "#121212"
+	}
+}

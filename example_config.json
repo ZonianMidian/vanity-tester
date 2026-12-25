@@ -1,0 +1,50 @@
+{
+	"server": {
+		"host": "0.0.0.0",
+		"port": 5639,
+		"origin": "",
+		"addressHeader": ""
+	},
+	"redis": {
+		"enabled": true,
+		"host": "127.0.0.1",
+		"port": 6379,
+		"username": "",
+		"password": "",
+		"db": 0,
+		"tls": false,
+		"keyPrefix": "vt:"
+	},
+	"database": {
+		"path": "data/vanity.sqlite"
+	},
+	"cache": {
+		"globals": 3600,
+		"users": 300,
+		"identities": 3600
+	},
+	"http": {
+		"timeout": 15000,
+		"userAgent": "Vanity Tester"
+	},
+	"providers": {
+		"deadline": 6000,
+		"disabled": []
+	},
+	"twitch": {
+		"clientId": "kimne78kx3ncx6brgo4mv6wki5h1ko"
+	},
+	"limits": {
+		"api": 120,
+		"shares": 10,
+		"fresh": 10
+	},
+	"analytics": {
+		"script": "",
+		"websiteId": ""
+	},
+	"log": {
+		"level": "info",
+		"slowRequest": 5000
+	}
+}

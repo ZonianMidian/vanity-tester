@@ -1,0 +1,26 @@
+{
+	"name": "Enhancer",
+	"logo": "/logos/enhancer.svg",
+	"badgeOrder": [
+		"enhancer/base",
+		"enhancer/channel",
+		"twitch/staff",
+		"twitch/role",
+		"twitch/subscriber",
+		"twitch/base"
+	],
+	"paints": [],
+	"channelBadges": false,
+	"font": "'Inter Variable', Roobert, sans-serif",
+	"fontSize": 13,
+	"lineHeight": 20,
+	"badgeSize": 18,
+	"dark": {
+		"background": "#1D1D1F",
+		"text": "#D3D3D9"
+	},
+	"light": {
+		"background": "#FFFFFF",
+		"text": "#3B3B44"
+	}
+}

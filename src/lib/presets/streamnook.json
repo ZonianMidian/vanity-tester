@@ -1,0 +1,44 @@
+{
+	"name": "StreamNook",
+	"order": 11,
+	"logo": "/logos/streamnook.svg",
+	"badgeOrder": [
+		"twitch/staff",
+		"twitch/role",
+		"twitch/subscriber",
+		"twitch/base",
+		"7tv/base",
+		"ffz/base",
+		"bttv/base",
+		"bttv/pro",
+		"chatterino/base",
+		"homies/user",
+		"homies/base",
+		"moltorino/base",
+		"limerino/base",
+		"jilchat/base",
+		"bchat/base",
+		"chatsen/developer",
+		"chatsen/early",
+		"chatsen/base",
+		"chatsen/patreon",
+		"chatty/base",
+		"ffzap/base",
+		"dankchat/base",
+		"streamnook/base"
+	],
+	"paints": ["7tv"],
+	"channelBadges": true,
+	"font": "Satoshi, 'Inter Variable', sans-serif",
+	"fontSize": 14,
+	"lineHeight": 22.75,
+	"badgeSize": 20,
+	"dark": {
+		"background": "#0c0c0d",
+		"text": "#ebf0f2"
+	},
+	"light": {
+		"background": "#d8dce4",
+		"text": "#4c4f69"
+	}
+}
