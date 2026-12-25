@@ -109,13 +109,30 @@ static/              Icons, flags and logos
 docs/                Contributor guides
 ```
 
-## API and contributions
+## API
 
-Open `/api` for interactive Swagger documentation or download the OpenAPI document at `/api/openapi.yml`.
+Open `/api` for interactive Swagger documentation or download the OpenAPI document at `/api/openapi.yml`. No key is needed.
+
+- Each IPv4 address or IPv6 /64 can make 120 JSON requests per minute. Past that, the API answers `429` with `Retry-After`.
+- Creating share links and looking up users with `?fresh=1`, which refreshes data older than 30 seconds, count towards that limit and have another of 10 per minute each.
+- Preview images and Discord layouts (`/og/...`) have a separate limit of 120 per minute, without `Retry-After`.
+- Public responses include `Cache-Control` and an `ETag`; send it back in `If-None-Match` to get `304 Not Modified`.
+- API errors look like `{"error":{"status":404,"message":"There is no look with that ID"}}`.
+
+These are the default limits. Change them with the `limits.*` keys of the [configuration](#configuration).
+
+## Contributing
 
 - [Add a provider](docs/adding-a-provider.md)
 - [Add a chat preset](docs/adding-a-preset.md)
-- [Translate on Crowdin](https://crowdin.com/project/vanity-tester)
+- [Report an issue or suggest a feature](https://github.com/ZonianMidian/vanity-tester/issues)
+- Help translate Vanity Tester on [Crowdin](https://crowdin.com/project/vanity-tester). If your language is missing, open an issue to request it.
+
+## Special thanks
+
+- [@maersux](https://maersux.dev/): Logo design.
+- [PotatBotat](https://potat.app) and [rvbies](https://ruby.lilb.dev): Badge usage counts.
+- [@catamphetamine](https://gitlab.com/catamphetamine): For their repository of [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) used in this project.
 
 ## License
 
