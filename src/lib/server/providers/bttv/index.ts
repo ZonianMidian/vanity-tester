@@ -6,6 +6,7 @@ import { log } from '#lib/server/logger.ts';
 import { lookupUser } from './lookup';
 
 const NAME = 'BetterTTV';
+const OWNERS = 'https://api.lilb.dev/bttv/owners';
 
 interface Member {
 	providerId: string;
@@ -14,9 +15,14 @@ interface Member {
 
 interface ProBadge {
 	id: string;
-	url: string;
+	count: number;
 	/** Unlocks it along with every lower tier */
 	tier: number;
+}
+
+interface Owners {
+	badges: ProBadge[];
+	paints: { id: string; count: number }[];
 }
 
 const members = shared('bttv:members', async () => {
@@ -38,30 +44,35 @@ const members = shared('bttv:members', async () => {
 	return [...badges.values()].sort((a, b) => Number(a.id) - Number(b.id));
 });
 
-/** BetterTTV doesn't list the Pro badges. StreamNook collects them, so some can be missing */
-const proBadges = shared('bttv:pro', async () => {
-	const { badges } = await requestJson<{ badges?: ProBadge[] }>(
-		'StreamNook',
-		'https://streamnook.app/api/v1/bttv-pro/badges'
-	);
-	if (!Array.isArray(badges)) throw new ProviderError('StreamNook', 502);
+/** BetterTTV doesn't list the Pro badges or how many users have each cosmetic */
+const owners = shared('bttv:owners', async (): Promise<Owners> => {
+	const { badges, paints } = await requestJson<Partial<Owners>>('BetterTTV owners', OWNERS);
+	if (!Array.isArray(badges) || !Array.isArray(paints)) {
+		throw new ProviderError('BetterTTV owners', 502);
+	}
 
-	return badges
-		.filter(({ id, url, tier }) => id && url?.startsWith('https://') && tier > 0)
-		.sort((a, b) => a.tier - b.tier);
+	return {
+		badges: badges
+			.filter(({ id, tier }) => /^[\da-f-]+$/i.test(id) && tier > 0)
+			.sort((a, b) => a.tier - b.tier),
+		paints
+	};
 });
 
-const getProBadges = (): Promise<ProBadge[]> =>
-	proBadges.get().catch((err) => {
+const getOwners = (): Promise<Owners> =>
+	owners.get().catch((err) => {
 		log.warn(NAME, 'Could not list the Pro badges', err);
-		return [];
+		return { badges: [], paints: [] };
 	});
 
-const toBadge = ({ id, url, tier }: ProBadge): BadgeInput => ({
+const imageOf = (id: string): string => `https://cdn.betterttv.net/badges/pro/${id}.webp`;
+
+const toBadge = ({ id, count, tier }: ProBadge): BadgeInput => ({
 	id,
 	title: `BetterTTV Pro (Tier ${tier})`,
-	image: url,
-	slot: 'pro'
+	image: imageOf(id),
+	slot: 'pro',
+	count
 });
 
 export default defineProvider({
@@ -75,16 +86,21 @@ export default defineProvider({
 	async catalog() {
 		const [base, pro, paints] = await Promise.all([
 			members.renew(),
-			proBadges.renew().catch(getProBadges),
+			owners.renew().catch(getOwners),
 			effects.renew().catch(() => effects.get())
 		]);
-		return { badges: [...base, ...pro.map(toBadge)], paints };
+		const counts = new Map(pro.paints.map(({ id, count }) => [id, count]));
+
+		return {
+			badges: [...base, ...pro.badges.map(toBadge)],
+			paints: paints.map((paint) => ({ ...paint, count: counts.get(paint.id) }))
+		};
 	},
 	async user({ id }) {
-		const [user, badges, listed, paints] = await Promise.all([
+		const [user, badges, { badges: listed }, paints] = await Promise.all([
 			lookupUser(id),
 			members.get().catch(() => []),
-			getProBadges(),
+			getOwners(),
 			effects.get().catch(() => [])
 		]);
 
@@ -94,7 +110,7 @@ export default defineProvider({
 		if (!user || (!user.pro && !image && !effect)) return { activeBadges: base };
 
 		// Pro cosmetics stay unlocked after the subscription ends, the worn tier unlocks every lower one
-		const worn = listed.find((badge) => badge.url === image);
+		const worn = listed.find((badge) => imageOf(badge.id) === image);
 		const tier = worn?.tier ?? 0;
 
 		const unlisted: BadgeInput[] = [];
