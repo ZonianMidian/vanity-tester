@@ -46,7 +46,7 @@ function texture({ image, color, repeat }: CyexPaint): Pick<PaintStyle, 'image' 
 		layout: {
 			position: 'center',
 			size: `${repeat ? 'auto 100%' : 'cover'}${fill ? ', 100% 100%' : ''}`,
-			repeat: `${repeat ? 'repeat' : 'no-repeat'}${fill ? ', no-repeat' : ''}`
+			repeat: `${repeat ? 'repeat' : 'no-repeat'}${fill ? ', repeat' : ''}`
 		}
 	};
 }

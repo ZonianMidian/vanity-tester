@@ -137,6 +137,13 @@ label {
 	-webkit-text-fill-color: transparent;
 }
 
+/* Firefox leaves out the base color under an opaque gradient, but only if it repeats. Otherwise that color shows around the letters */
+@supports (-moz-orient: inline) {
+	.text-effect {
+		background-repeat: repeat;
+	}
+}
+
 .name-field {
 	position: relative;
 	display: inline-flex;

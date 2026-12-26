@@ -79,7 +79,7 @@ describe('designStyle', () => {
 		expect(style.layout).toEqual({
 			position: '0% 0%, 10% 0%, 0% 0%, 0% 0%',
 			size: '100% 100%, 50% 100%, 100% 100%, 100% 100%',
-			repeat: 'no-repeat, repeat-x, no-repeat, no-repeat'
+			repeat: 'no-repeat, repeat-x, no-repeat, repeat'
 		});
 		expect(style.filter).toBe('drop-shadow(#FF0000 1px -1px 2px)');
 		expect(blurStyle(style, 5).image).toContain('&fit=inside&blur=5")');

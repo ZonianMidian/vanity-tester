@@ -9,6 +9,8 @@ import type {
 	Paint
 } from '#lib/types/cosmetics.ts';
 
+import { checkOpacity } from '#lib/tools/opaque-images.ts';
+
 export const DEFAULT_COLOR = '#FFFFFF';
 export const DEFAULT_NAME = 'UserName';
 export const MAX_NAME_LENGTH = 25;
@@ -137,8 +139,20 @@ export function motionKeyframes(styles: PaintStyle[]): string {
 	return [...rules].map(([name, frames]) => `@keyframes ${name}{${frames}}`).join('');
 }
 
+/** The user's color, or none once Firefox knows that the paint's only image hides it */
+function baseColor({ image, layout }: PaintStyle, color: string): string {
+	const url = image.match(/^url\("([^"]+)"\)$/)?.[1];
+	const fills = !layout || layout.repeat === 'repeat' || layout.size === 'cover';
+	if (!url || !fills) return color;
+
+	const variable = `--opaque-${hash(url)}`;
+	checkOpacity(url, variable);
+	return `var(${variable}, ${color})`;
+}
+
 export function paintCss(paint: Paint | null, color: string): string {
-	const rules = [`--user-color: ${color}`, `background-color: ${color}`];
+	const base = paint ? baseColor(paint.style, color) : color;
+	const rules = [`--user-color: ${color}`, `background-color: ${base}`];
 	if (!paint) return rules.join('; ');
 
 	const { image, filter, opacity, repeat, motion, outline, layout } = paint.style;

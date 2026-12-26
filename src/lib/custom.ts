@@ -320,7 +320,7 @@ export function designStyle({ color, gradients, shadows }: CustomPaintDesign): P
 			image: `linear-gradient(${solid}, ${solid})`,
 			position: '0% 0%',
 			size: '100% 100%',
-			repeat: 'no-repeat'
+			repeat: 'repeat'
 		});
 	}
 
@@ -337,7 +337,7 @@ export function designStyle({ color, gradients, shadows }: CustomPaintDesign): P
 		image: list('image'),
 		filter: filter || null,
 		opacity: null,
-		...(layers.length > 0 && {
+		...(layers.some(({ size }) => size !== '100% 100%') && {
 			layout: { position: list('position'), size: list('size'), repeat: list('repeat') }
 		})
 	};

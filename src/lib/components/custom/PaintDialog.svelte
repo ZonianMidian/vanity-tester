@@ -275,7 +275,7 @@
 				</section>
 
 				<div
-					class="rounded-box hidden h-14 lg:block"
+					class="rounded-box hidden h-14 bg-size-[100%_100%] lg:block"
 					style={paintCss(paint, tester.color)}
 					aria-hidden="true"
 				></div>
