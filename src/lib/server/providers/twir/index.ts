@@ -9,12 +9,7 @@ interface TwirBadge {
 	name: string;
 	url: string;
 	users: string[];
-	ffzSlot: number;
 }
-
-/** In the order of `ffzSlot`, all of them can be worn at once */
-const slots = ['bot', 'contributor', 'translator', 'team', 'supporter', 'base'];
-const FIRST_SLOT = 256;
 
 export default defineProvider({
 	id: 'twir',
@@ -22,7 +17,6 @@ export default defineProvider({
 	website: WEBSITE,
 	detectMotion: ['badge'],
 	logo: '/logos/twir.svg',
-	slots,
 	async catalog() {
 		const badges = await requestJson<TwirBadge[]>(NAME, `${WEBSITE}/api/v1/public/badges`);
 		if (!Array.isArray(badges)) throw new ProviderError(NAME, 502);
@@ -30,11 +24,10 @@ export default defineProvider({
 		return {
 			badges: badges
 				.filter(({ url }) => url?.startsWith('https://'))
-				.map(({ id, name, url, users, ffzSlot }) => ({
+				.map(({ id, name, url, users }) => ({
 					id,
 					title: name,
 					image: url,
-					slot: slots[ffzSlot - FIRST_SLOT] ?? 'base',
 					users
 				}))
 		};

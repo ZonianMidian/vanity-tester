@@ -53,14 +53,14 @@ describe('presets', () => {
 			badge('chatsen', 'patreon'),
 			badge('chatsen', 'early'),
 			badge('chatsen'),
-			badge('twir', 'team'),
-			badge('twir', 'supporter')
+			badge('ffz', 'bot'),
+			badge('ffz')
 		];
 
 		expect(refs(arrangeBadges(getPreset('twirchat'), badges))).toEqual([
-			'chatsen:base',
-			'twir:team',
-			'twir:supporter'
+			'ffz:bot',
+			'ffz:base',
+			'chatsen:base'
 		]);
 	});
 });
