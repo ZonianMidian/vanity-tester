@@ -4,6 +4,7 @@ import { parseRelease, type Release } from '#lib/utils/releases.ts';
 import { parseSortMode, type SortMode } from '#lib/utils/sort.ts';
 import { parseFormat, type Format } from '#lib/utils/formats.ts';
 import { parseUsage, type Usage } from '#lib/utils/usages.ts';
+import { readableColor } from '#lib/utils/readable.ts';
 import { deleteCookie, writeCookie } from './cookies';
 import { getContext, setContext } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
@@ -14,6 +15,7 @@ interface SavedPreferences {
 	preset: string | null;
 	counts: boolean;
 	paintNames: boolean;
+	readableColors: boolean;
 	motion: boolean | null;
 	sort: SortMode;
 	format: Format;
@@ -35,6 +37,7 @@ export const readPreferences = (read: (name: string) => string | undefined): Sav
 	preset: read('preset') ?? null,
 	counts: read('counts') === '1',
 	paintNames: read('paint-names') !== '0',
+	readableColors: read('readable-colors') !== '0',
 	motion: read('motion') ? read('motion') === '1' : null,
 	sort: parseSortMode(read('sort')),
 	format: parseFormat(read('format')),
@@ -58,6 +61,7 @@ class Preferences {
 	preset = $state<string | null>(null);
 	counts = $state(false);
 	paintNames = $state(true);
+	readableColors = $state(true);
 	motion = $state<boolean | null>(null);
 	sort = $state<SortMode>('default');
 	format = $state<Format>('all');
@@ -71,6 +75,7 @@ class Preferences {
 		preset,
 		counts,
 		paintNames,
+		readableColors,
 		motion,
 		sort,
 		format,
@@ -83,6 +88,7 @@ class Preferences {
 		this.preset = preset;
 		this.counts = counts;
 		this.paintNames = paintNames;
+		this.readableColors = readableColors;
 		this.motion = motion;
 		this.sort = sort;
 		this.format = format;
@@ -108,6 +114,20 @@ class Preferences {
 		this.paintNames = !this.paintNames;
 		save('paint-names', this.paintNames ? '' : '0');
 		track('toggle-paint-names', { value: this.paintNames });
+	}
+
+	toggleReadableColors(): void {
+		this.readableColors = !this.readableColors;
+		save('readable-colors', this.readableColors ? '' : '0');
+		track('toggle-readable-colors', { value: this.readableColors });
+	}
+
+	/** Without a `theme` it follows the `color-scheme` of the page */
+	nameColor(color: string, theme?: 'dark' | 'light'): string {
+		if (!this.readableColors) return color;
+		return theme
+			? readableColor(color, theme)
+			: `light-dark(${readableColor(color, 'light')}, ${readableColor(color, 'dark')})`;
 	}
 
 	chooseMotion(motion: boolean | null): void {

@@ -13,7 +13,8 @@
 		cleanText
 	} from '#lib/custom.ts';
 	import { LoaderCircle, PencilRuler, AlignLeft, ImageOff, Link, Type, X } from '@lucide/svelte';
-	import { readableColor, DEFAULT_NAME, paintCss } from '#lib/cosmetics.ts';
+	import { getPreferences } from '#lib/tools/preferences.svelte.ts';
+	import { DEFAULT_NAME, paintCss } from '#lib/cosmetics.ts';
 	import { tooltip } from '#lib/tools/tooltip.svelte.ts';
 	import { debounce } from '#lib/utils/debounce.ts';
 	import { track } from '#lib/tools/analytics.ts';
@@ -23,6 +24,8 @@
 	import TextField from '#lib/components/TextField.svelte';
 
 	let { tester }: { tester: Tester } = $props();
+
+	const preferences = getPreferences();
 
 	let dialog = $state<HTMLDialogElement>();
 	let editing = $state<string | null>(null);
@@ -203,7 +206,7 @@
 						/>
 					{/if}<span
 						class="paint-text inline-block max-w-full align-middle font-bold wrap-anywhere"
-						style={paintCss(tester.paint, readableColor(tester.color, '#18181B', 4.5))}
+						style={paintCss(tester.paint, preferences.nameColor(tester.color, 'dark'))}
 					>
 						{tester.name || DEFAULT_NAME}
 					</span><span class="align-middle">

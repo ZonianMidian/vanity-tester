@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
 
-	import { CirclePause, Sparkles, Monitor, Hash, Type } from '@lucide/svelte';
+	import { CirclePause, Sparkles, Contrast, Monitor, Hash, Type } from '@lucide/svelte';
 	import { getPreferences } from '#lib/tools/preferences.svelte.ts';
 	import { _ } from 'svelte-i18n';
 
@@ -97,4 +97,12 @@
 	() => preferences.togglePaintNames(),
 	Type,
 	'text-ink-accent'
+)}
+{@render toggle(
+	$_('toolbar.readable_colors'),
+	$_('toolbar.readable_colors_hint'),
+	preferences.readableColors,
+	() => preferences.toggleReadableColors(),
+	Contrast,
+	'text-ink-info'
 )}

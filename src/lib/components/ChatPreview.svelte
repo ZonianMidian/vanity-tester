@@ -8,8 +8,8 @@
 		getPreset,
 		presets
 	} from '#lib/presets/index.ts';
-	import { readableColor, DEFAULT_NAME, paintCss, slotKey } from '#lib/cosmetics.ts';
 	import { MessageSquare, ChevronDown, Layers, Moon, Sun } from '@lucide/svelte';
+	import { DEFAULT_NAME, paintCss, slotKey } from '#lib/cosmetics.ts';
 	import { getPreferences } from '#lib/tools/preferences.svelte.ts';
 	import { tooltip } from '#lib/tools/tooltip.svelte.ts';
 	import { track } from '#lib/tools/analytics.ts';
@@ -40,13 +40,6 @@
 	);
 	const paint = $derived(
 		tester.paints.find(({ provider }) => showsPaint(preset, provider)) ?? null
-	);
-
-	const color = $derived(
-		lightDark(
-			readableColor(tester.color, preset.light.background, 4.5),
-			readableColor(tester.color, preset.dark.background, 4.5)
-		)
 	);
 
 	const messageStyle = $derived(
@@ -222,7 +215,7 @@
 			</span>
 		{/each}<span
 			class="paint-text inline-block max-w-full align-middle font-bold wrap-anywhere"
-			style={paintCss(paint, color)}
+			style={paintCss(paint, preferences.nameColor(tester.color))}
 			{@attach tooltip(() => paint && tester.describePaint(paint))}
 		>
 			{tester.name || DEFAULT_NAME}

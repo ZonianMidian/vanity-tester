@@ -11,7 +11,8 @@ import type {
 
 import { checkOpacity } from '#lib/tools/opaque-images.ts';
 
-export const DEFAULT_COLOR = '#FFFFFF';
+/** Can be read on light and dark backgrounds */
+export const DEFAULT_COLOR = '#808080';
 export const DEFAULT_NAME = 'UserName';
 export const MAX_NAME_LENGTH = 25;
 
@@ -71,30 +72,6 @@ export function parseColor(value: string | null | undefined): string | null {
 
 export const rgbChannels = (hex: string): number[] =>
 	[1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
-
-/** https://www.w3.org/TR/WCAG22/#dfn-relative-luminance */
-function luminance(channels: number[]): number {
-	const [red, green, blue] = channels.map((value) => {
-		const ratio = value / 255;
-		return ratio <= 0.04045 ? ratio / 12.92 : ((ratio + 0.055) / 1.055) ** 2.4;
-	});
-	return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-}
-
-export function readableColor(color: string, background: string, contrast = 3): string {
-	const behind = luminance(rgbChannels(background));
-	const target = behind > 0.18 ? 0 : 255;
-	let channels = rgbChannels(color);
-
-	for (let step = 0; step < 20; step++) {
-		const [light, dark] = [luminance(channels), behind].sort((a, b) => b - a);
-		if ((light + 0.05) / (dark + 0.05) >= contrast) break;
-		channels = channels.map((value) => Math.round(value + (target - value) * 0.1));
-	}
-
-	const hex = channels.map((value) => value.toString(16).padStart(2, '0')).join('');
-	return `#${hex.toUpperCase()}`;
-}
 
 export function findOverride(
 	badge: Badge,

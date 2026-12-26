@@ -7,6 +7,7 @@ import type {
 	Paint
 } from '#lib/types/cosmetics.ts';
 
+import { DEFAULT_COLOR } from '#lib/cosmetics.ts';
 import { createLayer } from '#lib/custom.ts';
 import { Tester } from './state.svelte';
 import { expect, it } from 'vitest';
@@ -163,7 +164,7 @@ it('only allows resetting and clearing when they change something', () => {
 	expect(tester.canReset).toBe(false);
 
 	tester.clear();
-	expect([tester.color, tester.badges, tester.canClear]).toEqual(['#FFFFFF', [], false]);
+	expect([tester.color, tester.badges, tester.canClear]).toEqual([DEFAULT_COLOR, [], false]);
 	expect(tester.blank).toBe(false);
 	tester.setName('');
 	expect(tester.blank).toBe(true);

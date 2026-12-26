@@ -105,6 +105,8 @@
 		"user_count_hint": "Muestra cuántos usuarios tienen cada insignia y pintura, cuando sea posible.",
 		"paint_names": "Nombres de pinturas",
 		"paint_names_hint": "Muestra el nombre de cada pintura en lugar del nombre de vista previa.",
+		"readable_colors": "Colores legibles",
+		"readable_colors_hint": "Ajusta los colores de usuario difíciles de leer.",
 		"animations": "Animaciones",
 		"animations_hint": "Transiciones y movimiento. Por defecto sigue la configuración del sistema.",
 		"channel_badges": "Insignias de FrankerFaceZ",

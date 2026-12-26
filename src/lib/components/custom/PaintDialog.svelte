@@ -28,7 +28,8 @@
 		Type,
 		X
 	} from '@lucide/svelte';
-	import { readableColor, DEFAULT_NAME, paintCss } from '#lib/cosmetics.ts';
+	import { getPreferences } from '#lib/tools/preferences.svelte.ts';
+	import { DEFAULT_NAME, paintCss } from '#lib/cosmetics.ts';
 	import { tooltip } from '#lib/tools/tooltip.svelte.ts';
 	import { track } from '#lib/tools/analytics.ts';
 	import { _ } from 'svelte-i18n';
@@ -40,11 +41,13 @@
 
 	const UNNAMED = /^(untitled|unnamed) paint$/i;
 	const chats = [
-		{ background: '#18181B', text: '#D3D3D9' },
-		{ background: '#FFFFFF', text: '#3B3B44' }
-	];
+		{ theme: 'dark', background: '#18181B', text: '#D3D3D9' },
+		{ theme: 'light', background: '#FFFFFF', text: '#3B3B44' }
+	] as const;
 
 	let { tester }: { tester: Tester } = $props();
+
+	const preferences = getPreferences();
 
 	let dialog = $state<HTMLDialogElement>();
 	let editing = $state<string | null>(null);
@@ -262,7 +265,7 @@
 									class="paint-text inline-block align-middle font-bold"
 									style={paintCss(
 										paint,
-										readableColor(tester.color, chat.background, 4.5)
+										preferences.nameColor(tester.color, chat.theme)
 									)}
 								>
 									{name}

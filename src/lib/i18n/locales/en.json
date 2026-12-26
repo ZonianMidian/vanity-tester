@@ -105,6 +105,8 @@
 		"user_count_hint": "Shows how many users have each badge and paint, when possible.",
 		"paint_names": "Paint names",
 		"paint_names_hint": "Shows each paint's name instead of the preview name.",
+		"readable_colors": "Readable colors",
+		"readable_colors_hint": "Adjusts username colors that are hard to read.",
 		"animations": "Animations",
 		"animations_hint": "Transitions and motion. Follows your system setting by default.",
 		"channel_badges": "FrankerFaceZ badges",

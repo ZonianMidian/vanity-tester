@@ -1,13 +1,8 @@
 <script lang="ts">
 	import type { Tester } from '#lib/tester/state.svelte.ts';
 
-	import {
-		MAX_NAME_LENGTH,
-		readableColor,
-		DEFAULT_NAME,
-		paintCss,
-		slotKey
-	} from '#lib/cosmetics.ts';
+	import { MAX_NAME_LENGTH, DEFAULT_NAME, paintCss, slotKey } from '#lib/cosmetics.ts';
+	import { getPreferences } from '#lib/tools/preferences.svelte.ts';
 	import { noAutofill, cssString } from '#lib/utils/autofill.ts';
 	import { tooltip } from '#lib/tools/tooltip.svelte.ts';
 	import { animated, leave } from '#lib/tools/motion.ts';
@@ -18,16 +13,15 @@
 
 	let { tester, theme }: { tester: Tester; theme?: 'dark' | 'light' } = $props();
 
+	const preferences = getPreferences();
+
 	let badgeButtons = $state<(HTMLButtonElement | null)[]>([]);
 	let dragIndex = $state<number | null>(null);
 	let dragStart = $state<{ x: number; y: number; index: number; pointerId: number } | null>(null);
 	let suppressClick = false;
 
 	const displayName = $derived(tester.name || DEFAULT_NAME);
-	const nameColor = $derived(
-		`light-dark(${readableColor(tester.color, '#f5f3f9')}, ${readableColor(tester.color, '#211b30')})`
-	);
-	const nameStyle = $derived(paintCss(tester.paint, nameColor));
+	const nameStyle = $derived(paintCss(tester.paint, preferences.nameColor(tester.color)));
 	const badgeCount = $derived(tester.badges.length);
 
 	/** Softens the swap when a different badge or paint takes the same place */
