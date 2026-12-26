@@ -95,6 +95,7 @@
 		"color_hue": "Hue",
 		"color_format": "Color format",
 		"color_presets": "Twitch colors",
+		"collapse": "Collapse all",
 		"reset": "Reset",
 		"clear": "Clear",
 		"share": "Share",
@@ -108,6 +109,7 @@
 		"animations_hint": "Transitions and motion. Follows your system setting by default.",
 		"channel_badges": "FrankerFaceZ badges",
 		"channel_badges_hint": "Uses this channel's FrankerFaceZ badges instead of Twitch's.",
+		"collapse_hint": "Close the sections of every provider.",
 		"reset_hint": "Restore the user's current look.",
 		"clear_hint": "Remove all badges, paint, and custom color."
 	},

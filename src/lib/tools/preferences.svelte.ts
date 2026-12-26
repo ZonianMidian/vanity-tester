@@ -21,9 +21,14 @@ interface SavedPreferences {
 	usage: Usage;
 	hidden: string[];
 	order: string[];
+	collapsed: Record<string, boolean>;
 }
 
 const SEPARATOR = '.';
+/** Marks the sections that were opened */
+const OPEN = '-';
+/** Stands for every section without its own choice */
+const EVERY_SECTION = '*';
 const KEY = Symbol('preferences');
 
 export const readPreferences = (read: (name: string) => string | undefined): SavedPreferences => ({
@@ -36,7 +41,12 @@ export const readPreferences = (read: (name: string) => string | undefined): Sav
 	release: parseRelease(read('release')),
 	usage: parseUsage(read('usage')),
 	hidden: read('hidden')?.split(SEPARATOR).filter(Boolean) ?? [],
-	order: read('order')?.split(SEPARATOR).filter(Boolean) ?? []
+	order: read('order')?.split(SEPARATOR).filter(Boolean) ?? [],
+	collapsed: Object.fromEntries(
+		(read('collapsed')?.split(SEPARATOR).filter(Boolean) ?? []).map((entry) =>
+			entry.startsWith(OPEN) ? [entry.slice(OPEN.length), false] : [entry, true]
+		)
+	)
 });
 
 function save(name: string, value: string): void {
@@ -54,6 +64,7 @@ class Preferences {
 	release = $state<Release>('all');
 	usage = $state<Usage>('owned');
 	order = $state.raw<readonly string[]>([]);
+	#collapsed = $state.raw<Readonly<Record<string, boolean>>>({});
 	readonly hidden: SvelteSet<string>;
 
 	constructor({
@@ -66,7 +77,8 @@ class Preferences {
 		release,
 		usage,
 		hidden,
-		order
+		order,
+		collapsed
 	}: SavedPreferences) {
 		this.preset = preset;
 		this.counts = counts;
@@ -78,6 +90,7 @@ class Preferences {
 		this.usage = usage;
 		this.hidden = new SvelteSet(hidden);
 		this.order = order;
+		this.#collapsed = collapsed;
 	}
 
 	choosePreset(id: string): void {
@@ -162,6 +175,29 @@ class Preferences {
 		tester.order = [];
 		this.#saveOrder([]);
 		track('reset-provider-order');
+	}
+
+	isCollapsed(section: string, fallback = false): boolean {
+		return this.#collapsed[section] ?? this.#collapsed[EVERY_SECTION] ?? fallback;
+	}
+
+	collapse(section: string, collapsed: boolean): void {
+		this.#saveCollapsed({ ...this.#collapsed, [section]: collapsed });
+	}
+
+	collapseAll(): void {
+		this.#saveCollapsed({ [EVERY_SECTION]: true });
+		track('collapse-all');
+	}
+
+	#saveCollapsed(collapsed: Record<string, boolean>): void {
+		this.#collapsed = collapsed;
+		save(
+			'collapsed',
+			Object.entries(collapsed)
+				.map(([section, closed]) => (closed ? section : OPEN + section))
+				.join(SEPARATOR)
+		);
 	}
 
 	#saveOrder(order: readonly string[]): void {

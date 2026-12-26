@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Tester } from '#lib/tester/state.svelte.ts';
 
-	import { RotateCcw, Eraser, X } from '@lucide/svelte';
+	import { ChevronsDownUp, RotateCcw, Eraser, X } from '@lucide/svelte';
 	import { _ } from 'svelte-i18n';
 
 	import OverridesToggle from '#lib/components/OverridesToggle.svelte';
@@ -10,7 +10,7 @@
 	import ColorPicker from '#lib/components/ColorPicker.svelte';
 	import SortPicker from '#lib/components/SortPicker.svelte';
 
-	let { tester }: { tester: Tester } = $props();
+	let { tester, onCollapse }: { tester: Tester; onCollapse: (() => void) | null } = $props();
 
 	const titleId = $props.id();
 
@@ -42,6 +42,16 @@
 		</div>
 
 		<div class="grid grid-cols-2 gap-2">
+			{#if onCollapse}
+				<button
+					type="button"
+					class="btn btn-surface col-span-2 h-auto min-h-10 gap-2 font-normal"
+					onclick={() => (onCollapse(), close())}
+				>
+					<ChevronsDownUp class="h-4 w-4" aria-hidden="true" />
+					{$_('toolbar.collapse')}
+				</button>
+			{/if}
 			<button
 				type="button"
 				class="btn btn-surface h-auto min-h-10 gap-2 font-normal"

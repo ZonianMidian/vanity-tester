@@ -46,7 +46,6 @@
 	const loading = $derived(navigating.to?.route.id?.startsWith('/(tester)') ?? false);
 
 	let tab = $state<'badges' | 'paints'>('badges');
-	let collapsed = $state<Record<string, boolean>>({});
 	let shareDialog = $state<ShareDialog>();
 	let badgeDialog = $state<BadgeDialog>();
 	let paintDialog = $state<PaintDialog>();
@@ -101,8 +100,33 @@
 		tester.channel?.channel.login ?? shared?.channel?.login ?? missingChannel ?? ''
 	);
 
-	const isCollapsed = ({ key, provider }: { key: string; provider: ProviderInfo }): boolean =>
-		collapsed[key] ?? (provider.order === null && (tester.showsEverything || !tester.filtered));
+	interface Collapsible {
+		provider: ProviderInfo;
+		channel?: string | null;
+	}
+
+	/** Every channel shares the choice */
+	const sectionId = ({ provider, channel }: Collapsible): string =>
+		channel ? `${provider.id}@` : provider.id;
+
+	const isCollapsed = (section: Collapsible): boolean =>
+		preferences.isCollapsed(
+			sectionId(section),
+			section.provider.order === null && (tester.showsEverything || !tester.filtered)
+		);
+
+	const canCollapse = $derived(
+		!searching &&
+			((customFound.length > 0 && !preferences.isCollapsed(`custom-${activeTab}`)) ||
+				(activeTab === 'badges' ? tester.badgeSections : tester.paintSections).some(
+					(section) => !isCollapsed(section)
+				))
+	);
+
+	/** A search keeps every section open */
+	function toggleSection(id: string, collapsed: boolean) {
+		if (!searching) preferences.collapse(id, !collapsed);
+	}
 
 	function sectionTitle(providerName: string, channel: string | null): string {
 		return channel ? `${providerName} · ${channel}` : providerName;
@@ -244,12 +268,14 @@
 				{paintCount}
 				onShare={() => shareDialog?.open()}
 				onCreate={create}
+				onCollapse={canCollapse ? () => preferences.collapseAll() : null}
 			/>
 
 			{#if activeSectionsCount > 0}
 				<div class="space-y-4">
 					{#if customFound.length > 0}
-						{const key = $derived(`custom-${activeTab}`)}
+						{const id = $derived(`custom-${activeTab}`)}
+						{const collapsed = $derived(preferences.isCollapsed(id))}
 						<Section
 							icon={PencilRuler}
 							iconClass="text-ink-mauve"
@@ -260,8 +286,8 @@
 									: 'section.count_paints',
 								{ values: { count: customFound.length } }
 							)}
-							open={searching || !collapsed[key]}
-							onToggle={() => (collapsed[key] = !collapsed[key])}
+							open={searching || !collapsed}
+							onToggle={() => toggleSection(id, collapsed)}
 						>
 							{#if activeTab === 'badges'}
 								<BadgeGrid
@@ -305,7 +331,8 @@
 									section.badges.length
 								)}
 								open={searching || !isCollapsed(section)}
-								onToggle={() => (collapsed[section.key] = !isCollapsed(section))}
+								onToggle={() =>
+									toggleSection(sectionId(section), isCollapsed(section))}
 							>
 								<BadgeGrid
 									badges={sortItems(section.badges, preferences.sort, $locale)}
@@ -325,7 +352,8 @@
 									section.paints.length
 								)}
 								open={searching || !isCollapsed(section)}
-								onToggle={() => (collapsed[section.key] = !isCollapsed(section))}
+								onToggle={() =>
+									toggleSection(sectionId(section), isCollapsed(section))}
 							>
 								<PaintGrid
 									paints={sortItems(section.paints, preferences.sort, $locale)}

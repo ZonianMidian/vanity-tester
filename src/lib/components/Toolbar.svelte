@@ -1,7 +1,15 @@
 <script lang="ts">
 	import type { Tester } from '#lib/tester/state.svelte.ts';
 
-	import { SlidersHorizontal, RotateCcw, Eraser, Search, Share2, Plus } from '@lucide/svelte';
+	import {
+		SlidersHorizontal,
+		ChevronsDownUp,
+		RotateCcw,
+		Eraser,
+		Search,
+		Share2,
+		Plus
+	} from '@lucide/svelte';
 	import { segmented, animated, easeOut } from '#lib/tools/motion.ts';
 	import { getPreferences } from '#lib/tools/preferences.svelte.ts';
 	import { tooltip } from '#lib/tools/tooltip.svelte.ts';
@@ -28,7 +36,8 @@
 		badgeCount,
 		paintCount,
 		onShare,
-		onCreate
+		onCreate,
+		onCollapse
 	}: {
 		tester: Tester;
 		tab: 'badges' | 'paints';
@@ -38,6 +47,8 @@
 		paintCount: number;
 		onShare: () => void;
 		onCreate: () => void;
+		/** `null` when every section is closed */
+		onCollapse: (() => void) | null;
 	} = $props();
 
 	const preferences = getPreferences();
@@ -157,6 +168,22 @@
 		{/if}
 
 		<div class="hidden items-center gap-1.5 md:ml-auto md:flex">
+			{#if onCollapse}
+				<button
+					type="button"
+					class="btn btn-ghost hover:bg-base-content/10 group press gap-2 hover:border-transparent"
+					aria-label={$_('toolbar.collapse')}
+					{@attach tooltip(() => ({
+						title: $_('toolbar.collapse'),
+						description: $_('toolbar.collapse_hint')
+					}))}
+					onclick={onCollapse}
+				>
+					<ChevronsDownUp class="nudge h-4 w-4 [--nudge-y:-2px]" aria-hidden="true" />
+					<span class="hidden lg:inline">{$_('toolbar.collapse')}</span>
+				</button>
+			{/if}
+
 			<button
 				type="button"
 				class="btn btn-ghost hover:bg-base-content/10 group press gap-2 hover:border-transparent"
@@ -272,7 +299,7 @@
 	</div>
 </div>
 
-<MobileOptions bind:this={mobileOptions} {tester} />
+<MobileOptions bind:this={mobileOptions} {tester} {onCollapse} />
 
 {#snippet tabButton(value: 'badges' | 'paints', label: string, count: number)}
 	{const active = $derived(tab === value)}
