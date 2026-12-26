@@ -149,7 +149,7 @@
 							onclick={() => handleBadgeClick(i)}
 							onkeydown={(e) => handleBadgeKeydown(e, i)}
 							{@attach softSwap(() => badge.ref)}
-							{@attach tooltip(() => tester.describe(badge))}
+							{@attach tooltip(() => tester.describeWorn(badge))}
 						>
 							<BadgeImage
 								src={badge.image}

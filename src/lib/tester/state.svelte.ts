@@ -407,6 +407,11 @@ export class Tester {
 		};
 	}
 
+	describeWorn(badge: Badge): TooltipContent {
+		const content = this.describe(badge);
+		return { ...content, title: this.user?.titles?.[badge.ref] ?? content.title };
+	}
+
 	describePaint({ title, description, provider, count }: Paint): TooltipContent {
 		return {
 			title,

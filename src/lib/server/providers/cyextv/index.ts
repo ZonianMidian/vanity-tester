@@ -2,7 +2,7 @@ import { computePaintStyle, type CyexImage, type CyexPaint, imageUrl } from './p
 import { ProviderError, requestJson } from '#lib/server/http.ts';
 import { defineProvider } from '../types';
 
-const NAME = 'cyex';
+const NAME = 'cyex tv';
 const API = 'https://api.cyex.tv/v1/gql';
 
 const catalogQuery = `{
@@ -63,10 +63,10 @@ async function graphql<T>(query: string, variables?: Record<string, string>): Pr
 }
 
 export default defineProvider({
-	id: 'cyex',
+	id: 'cyextv',
 	name: NAME,
 	website: 'https://cyex.tv',
-	logo: '/logos/cyex.svg',
+	logo: '/logos/cyextv.svg',
 	async catalog() {
 		const { cosmetics, cosmeticCounts, shopItems } = await graphql<Catalog>(catalogQuery);
 		if (!isCosmetics(cosmetics) || !isCosmetics(cosmeticCounts) || !Array.isArray(shopItems)) {

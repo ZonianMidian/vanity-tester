@@ -71,7 +71,7 @@ For global data shared across methods, use `shared('<id>:badges', fetcher)` as i
 
 Use Twitch IDs as strings. For login-only lists, [`findUsers(logins)`](../src/lib/server/users.ts) returns a map keyed by lowercase login.
 
-- In `catalog`, put owners on each badge. Use `users[userId]` (`KnownUser`) for `active?: string[]` of worn IDs and `badges?: BadgeInput[]` of personal badges. In personal titles, `{user}` becomes the display name, as in [Homies](../src/lib/server/providers/homies/index.ts).
+- In `catalog`, put owners on each badge. Use `users[userId]` (`KnownUser`) for `active?: string[]` of worn IDs and `badges?: BadgeInput[]` of personal badges. In personal titles, `{user}` becomes the display name, as in [Homies](../src/lib/server/providers/homies/index.ts). `titles?: Record<string, string>` replaces the title of a worn catalog badge in the previews, as in [cyex deck](../src/lib/server/providers/cyexdeck/index.ts) (`cyex founder #37`).
 - For a per-user endpoint, add `user(user: UserIdentity, locale: string): Promise<UserSource>`. Return `{}` for a missing account. Throw on lookup failure. All fields are optional. `badges` and `paints` are owned catalog IDs (`string[]`). Supply unlisted items as `extraBadges: BadgeInput[]` and `extraPaints: PaintInput[]`.
 - Set `activeBadges: string[]` and `activePaint: string | null` to currently usable, owned IDs. `activeBadges` takes precedence over `KnownUser.active`. Pass `[]` to wear none. Omit both badge selections to wear the first owned badge per slot, starting with personal badges.
 
@@ -102,7 +102,7 @@ Undeclared kinds are never downloaded, so a missing flag stays unknown. Paints w
 
 ## Mark unpublished cosmetics
 
-Set `unpublished: true` on badges and paints that were never released or were retired, so the published/unpublished filter of the picker can tell them apart. Keep them in the catalog. See [7TV](../src/lib/server/providers/7tv/index.ts) (names and owner counts) and [Cyex](../src/lib/server/providers/cyex/index.ts) (owner counts and shop).
+Set `unpublished: true` on badges and paints that were never released or were retired, so the published/unpublished filter of the picker can tell them apart. Keep them in the catalog. See [7TV](../src/lib/server/providers/7tv/index.ts) (names and owner counts) and [cyex tv](../src/lib/server/providers/cyextv/index.ts) (owner counts and shop).
 
 ## Test
 

@@ -102,6 +102,8 @@ export interface UserCosmetics {
 	active: CosmeticRef[];
 	badges: Badge[];
 	paints: Paint[];
+	/** Titles of the badges that show something else when this user wears them */
+	titles?: Record<CosmeticRef, string>;
 	/** Providers that could not be checked for this user */
 	failed: string[];
 }

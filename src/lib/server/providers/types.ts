@@ -37,6 +37,8 @@ export interface KnownUser {
 	active?: string[];
 	/** Personal badges outside the public catalog */
 	badges?: BadgeInput[];
+	/** Titles only this user's worn badges show, such as an edition number, by badge ID */
+	titles?: Record<string, string>;
 }
 
 export interface CatalogSource {

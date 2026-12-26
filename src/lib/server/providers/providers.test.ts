@@ -1,5 +1,5 @@
 import { computePaintStyle as jiltvStyle } from './jiltv/paint';
-import { computePaintStyle as cyexStyle } from './cyex/paint';
+import { computePaintStyle as cyexStyle } from './cyextv/paint';
 import { afterEach, expect, it, vi } from 'vitest';
 import { computePaintStyle } from './7tv/paint';
 import twitch from './twitch';

@@ -204,6 +204,7 @@ interface Wardrobe {
 	active: CosmeticRef[];
 	badges: Badge[];
 	paints: Paint[];
+	titles: Record<CosmeticRef, string>;
 	failed: boolean;
 }
 
@@ -279,6 +280,12 @@ async function getGlobalWardrobe(
 			active: activePaint && ownedPaints.includes(activePaint) ? [activePaint] : [],
 			badges: extraBadges,
 			paints: extraPaints,
+			titles: Object.fromEntries(
+				Object.entries(known?.titles ?? {}).map(([id, title]) => [
+					createRef(provider.id, id),
+					title
+				])
+			),
 			failed: !!provider.user && !remote
 		}
 	};
@@ -367,6 +374,7 @@ export async function getUserCosmetics(
 		active: wardrobes.flatMap((wardrobe) => wardrobe.active),
 		badges: wardrobes.flatMap((wardrobe) => wardrobe.badges),
 		paints: wardrobes.flatMap((wardrobe) => wardrobe.paints),
+		titles: Object.assign({}, ...wardrobes.map((wardrobe) => wardrobe.titles)),
 		failed: providers.flatMap((provider, i) => (wardrobes[i].failed ? provider.id : []))
 	};
 }

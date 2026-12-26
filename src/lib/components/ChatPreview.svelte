@@ -200,8 +200,8 @@
 			<span
 				class="mr-1 inline-block align-middle"
 				{@attach tooltip(() => {
-					const { title, description, image, color, count } = badge;
-					return { ...tester.describe(badge), title, description, image, color, count };
+					const { description, image, color, count } = badge;
+					return { ...tester.describeWorn(badge), description, image, color, count };
 				})}
 			>
 				<BadgeImage

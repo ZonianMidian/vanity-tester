@@ -1,0 +1,31 @@
+{
+	"name": "cyex deck",
+	"logo": "/logos/cyexdeck.svg",
+	"badgeOrder": [
+		"twitch/staff",
+		"twitch/role",
+		"twitch/subscriber",
+		"twitch/base",
+		"cyexdeck/base",
+		"cyexdeck/custom",
+		"7tv/base",
+		"cyextv/base",
+		"bttv/base",
+		"ffz/bot",
+		"ffz/base"
+	],
+	"paints": ["cyextv", "7tv"],
+	"channelBadges": true,
+	"font": "'IBM Plex Sans', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif",
+	"fontSize": 15,
+	"lineHeight": 21.75,
+	"badgeSize": 18,
+	"dark": {
+		"background": "#1C1C1C",
+		"text": "#EBEBEB"
+	},
+	"light": {
+		"background": "#F2F2F2",
+		"text": "#1A1A1A"
+	}
+}
