@@ -340,6 +340,7 @@
 					{tester}
 					tab={activeTab}
 					onShowProviders={() => preferences.showProviders(tester, true)}
+					onShowOwned={() => preferences.chooseUsage(tester, 'owned')}
 					onShowEverything={showEverything}
 				/>
 			{/if}

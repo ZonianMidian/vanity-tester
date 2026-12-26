@@ -3,6 +3,7 @@ import type { Tester } from '#lib/tester/state.svelte.ts';
 import { parseRelease, type Release } from '#lib/utils/releases.ts';
 import { parseSortMode, type SortMode } from '#lib/utils/sort.ts';
 import { parseFormat, type Format } from '#lib/utils/formats.ts';
+import { parseUsage, type Usage } from '#lib/utils/usages.ts';
 import { deleteCookie, writeCookie } from './cookies';
 import { getContext, setContext } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
@@ -17,6 +18,7 @@ interface SavedPreferences {
 	sort: SortMode;
 	format: Format;
 	release: Release;
+	usage: Usage;
 	hidden: string[];
 	order: string[];
 }
@@ -32,6 +34,7 @@ export const readPreferences = (read: (name: string) => string | undefined): Sav
 	sort: parseSortMode(read('sort')),
 	format: parseFormat(read('format')),
 	release: parseRelease(read('release')),
+	usage: parseUsage(read('usage')),
 	hidden: read('hidden')?.split(SEPARATOR).filter(Boolean) ?? [],
 	order: read('order')?.split(SEPARATOR).filter(Boolean) ?? []
 });
@@ -49,6 +52,7 @@ class Preferences {
 	sort = $state<SortMode>('default');
 	format = $state<Format>('all');
 	release = $state<Release>('all');
+	usage = $state<Usage>('owned');
 	order = $state.raw<readonly string[]>([]);
 	readonly hidden: SvelteSet<string>;
 
@@ -60,6 +64,7 @@ class Preferences {
 		sort,
 		format,
 		release,
+		usage,
 		hidden,
 		order
 	}: SavedPreferences) {
@@ -70,6 +75,7 @@ class Preferences {
 		this.sort = sort;
 		this.format = format;
 		this.release = release;
+		this.usage = usage;
 		this.hidden = new SvelteSet(hidden);
 		this.order = order;
 	}
@@ -120,6 +126,14 @@ class Preferences {
 		this.release = release;
 		save('release', release === 'all' ? '' : release);
 		track('release', { value: release });
+	}
+
+	chooseUsage(tester: Tester, usage: Usage): void {
+		tester.usage = usage;
+		if (this.usage === usage) return;
+		this.usage = usage;
+		save('usage', usage === 'owned' ? '' : usage);
+		track('usage', { value: usage });
 	}
 
 	showProviders(

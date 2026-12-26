@@ -13,6 +13,7 @@ import type {
 	Paint
 } from '#lib/types/cosmetics.ts';
 import type { TooltipContent } from '#lib/tools/tooltip.svelte.ts';
+import type { Usage } from '#lib/utils/usages.ts';
 
 import {
 	withoutChannel,
@@ -68,6 +69,7 @@ interface TesterPreferences {
 	order?: readonly string[];
 	format?: Format;
 	release?: Release;
+	usage?: Usage;
 }
 
 const sameColor = (a: string, b: string): boolean => a.toUpperCase() === b.toUpperCase();
@@ -87,6 +89,7 @@ export class Tester {
 	query = $state('');
 	format = $state<Format>('all');
 	release = $state<Release>('all');
+	usage = $state<Usage>('owned');
 	everything = $state(false);
 	overrides = $state(true);
 
@@ -101,11 +104,18 @@ export class Tester {
 	constructor(
 		data: TesterData,
 		previous?: Tester,
-		{ hidden = [], order = [], format = 'all', release = 'all' }: TesterPreferences = {}
+		{
+			hidden = [],
+			order = [],
+			format = 'all',
+			release = 'all',
+			usage = 'owned'
+		}: TesterPreferences = {}
 	) {
 		this.order = order;
 		this.format = format;
 		this.release = release;
+		this.usage = usage;
 		this.load(data);
 		if (previous?.context === this.context) this.#copy(previous);
 		else this.#hide(hidden);
@@ -226,14 +236,18 @@ export class Tester {
 		};
 	}
 
-	readonly filtered = $derived(this.format !== 'all' || this.release !== 'all');
+	/** Only the view of what the user owns can be reduced to what is being worn */
+	readonly onlyWorn = $derived(this.usage === 'worn' && !this.showsEverything);
+
+	readonly filtered = $derived(this.format !== 'all' || this.release !== 'all' || this.onlyWorn);
 
 	readonly #matches = $derived.by(() => {
 		const query = this.query.trim().toLowerCase();
-		const { format, release } = this;
+		const { format, release, onlyWorn } = this;
 		return (item: Badge | Paint) =>
 			item.title.toLowerCase().includes(query) &&
 			matchesRelease(item, release) &&
+			(!onlyWorn || ('slot' in item ? this.isWorn(item) : this.paint?.ref === item.ref)) &&
 			(format === 'all' ||
 				matchesFormat({ animated: item.animated ?? this.#motion.get(item) }, format));
 	});

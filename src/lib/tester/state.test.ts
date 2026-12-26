@@ -280,3 +280,20 @@ it('tells published from unpublished cosmetics when asked', () => {
 	expect(titles()).toEqual(['Draft']);
 	expect(tester.filtered).toBe(true);
 });
+
+it('reduces what the user owns to what is being worn when asked', () => {
+	const [worn, spare, other] = [badge('a', 'Worn'), badge('b', 'Spare'), badge('c', 'Other')];
+	const owned = [worn.ref, spare.ref];
+	const user = { user: ada, owned, active: [worn.ref], badges: [], paints: [], failed: [] };
+	const tester = new Tester({ catalog: catalog(worn, spare, other), user });
+	const titles = () => tester.badgeSections.flatMap(({ badges }) => badges.map((b) => b.title));
+
+	tester.usage = 'worn';
+	expect(titles()).toEqual(['Worn']);
+	tester.toggleBadge(spare);
+	expect(titles()).toEqual(['Spare']);
+
+	tester.everything = true;
+	expect(titles()).toEqual(['Worn', 'Spare', 'Other']);
+	expect(tester.filtered).toBe(false);
+});

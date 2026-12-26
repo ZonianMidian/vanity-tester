@@ -75,6 +75,7 @@
 		Number(preferences.sort !== 'default') +
 			Number(tester.format !== 'all') +
 			Number(tester.release !== 'all') +
+			Number(tester.onlyWorn) +
 			Number(tester.hidden.size > 0) +
 			Number(tester.overridden.length > 0 && !tester.overrides)
 	);

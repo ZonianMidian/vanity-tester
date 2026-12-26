@@ -7,17 +7,21 @@
 		BadgeCheck,
 		EyeOff,
 		Funnel,
+		Layers,
 		Images,
+		Shirt,
 		Image
 	} from '@lucide/svelte';
 	import { getPreferences } from '#lib/tools/preferences.svelte.ts';
 	import { releases } from '#lib/utils/releases.ts';
 	import { formats } from '#lib/utils/formats.ts';
 	import { popover } from '#lib/tools/motion.ts';
+	import { usages } from '#lib/utils/usages.ts';
 	import { _ } from 'svelte-i18n';
 
 	let { tester, inline = false }: { tester: Tester; inline?: boolean } = $props();
 
+	const usageIcons = { owned: Layers, worn: Shirt };
 	const formatIcons = { all: Images, animated: Clapperboard, static: Image };
 	const releaseIcons = { all: Images, published: BadgeCheck, unpublished: EyeOff };
 
@@ -29,6 +33,7 @@
 
 	const summary = $derived(
 		[
+			...(tester.onlyWorn ? [$_('toolbar.usage_worn')] : []),
 			...(tester.format === 'all' ? [] : [$_(`toolbar.format_${tester.format}`)]),
 			...(tester.release === 'all' ? [] : [$_(`toolbar.release_${tester.release}`)])
 		].join(', ') || $_('toolbar.format_all')
@@ -69,9 +74,9 @@
 				<button
 					type="button"
 					aria-pressed={active}
-					class="btn btn-sm press h-auto min-h-9 justify-start gap-2 py-1 text-left leading-tight font-normal first:col-span-2 sm:min-h-8 {active
+					class="btn btn-sm press h-auto min-h-9 justify-start gap-2 py-1 text-left leading-tight font-normal sm:min-h-8 {active
 						? 'tint'
-						: 'btn-surface'}"
+						: 'btn-surface'} {options.length > 2 ? 'first:col-span-2' : ''}"
 					onclick={() => choose(option)}
 				>
 					<Icon class="h-4 w-4 shrink-0 opacity-75" aria-hidden="true" />
@@ -84,6 +89,11 @@
 
 {#snippet list()}
 	<div class="space-y-4">
+		{#if !tester.showsEverything}
+			{@render group('usage', usages, usageIcons, tester.usage, (usage) =>
+				preferences.chooseUsage(tester, usage)
+			)}
+		{/if}
 		{@render group('format', formats, formatIcons, tester.format, (format) =>
 			preferences.chooseFormat(tester, format)
 		)}
