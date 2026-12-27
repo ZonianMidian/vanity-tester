@@ -87,7 +87,13 @@ function drawName({ name, color, paint, fontSize, progress }: Card) {
 	);
 }
 
-function drawPage(children: unknown): Promise<string> {
+/** Satori gives every box an opaque mask, and drawing each one is slower than its image */
+const withoutMasks = (svg: string): string =>
+	svg
+		.replace(/<mask id="satori_om-[^"]*"[^>]*>.*?<\/mask>/gs, '')
+		.replace(/ mask="url\(#satori_om-[^)]*\)"/g, '');
+
+async function drawPage(children: unknown): Promise<string> {
 	const page = box(
 		{
 			width: WIDTH,
@@ -101,7 +107,7 @@ function drawPage(children: unknown): Promise<string> {
 		children
 	);
 
-	return satori(page, { width: WIDTH, height: HEIGHT, fonts });
+	return withoutMasks(await satori(page, { width: WIDTH, height: HEIGHT, fonts }));
 }
 
 export function drawCard(card: Card): Promise<string> {

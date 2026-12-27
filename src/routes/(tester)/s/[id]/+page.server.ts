@@ -5,9 +5,10 @@ import { getShare } from '#lib/server/shares/index.ts';
 import { canMove } from '#lib/server/preview/worn.ts';
 import { motionUpdates } from '#lib/server/motion.ts';
 import { toHttpError } from '#lib/server/load.ts';
+import { isRobot } from '#lib/server/crawlers.ts';
 import { pageLocale } from '#lib/server/i18n.ts';
 
-export const load: PageServerLoad = async ({ params, url, locals }) => {
+export const load: PageServerLoad = async ({ params, url, locals, request }) => {
 	try {
 		const shared = await getShare(params.id);
 		const look = await getOptionalLook(
@@ -20,7 +21,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			shared,
 			...look,
 			movingPreview: canMove(shared),
-			lookMotion: motionUpdates(look.user, look.channel)
+			lookMotion: isRobot(request) ? [] : motionUpdates(look.user, look.channel)
 		};
 	} catch (err) {
 		toHttpError(err);

@@ -11,7 +11,8 @@ export function createLru<T>(limit: number, sizeOf: (value: T) => number) {
 	return (
 		key: string,
 		run: () => Promise<T>,
-		keep: (value: T) => boolean = () => true
+		/** With a promise, it is kept until that settles */
+		keep: (value: T) => boolean | Promise<unknown> = () => true
 	): Promise<T> => {
 		const known = entries.get(key);
 		if (known) {
@@ -26,7 +27,14 @@ export function createLru<T>(limit: number, sizeOf: (value: T) => number) {
 		entry.task.then(
 			(value) => {
 				if (entries.get(key) !== entry) return;
-				if (!keep(value)) return forget(key);
+				const kept = keep(value);
+				if (!kept) return forget(key);
+				if (kept !== true) {
+					const drop = () => {
+						if (entries.get(key) === entry) forget(key);
+					};
+					kept.then(drop, drop);
+				}
 
 				entry.size = sizeOf(value);
 				total += entry.size;

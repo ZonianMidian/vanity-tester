@@ -8,7 +8,7 @@ import sharp from 'sharp';
 const MB = 1024 * 1024;
 const MAX_BYTES = 12 * MB;
 const TIMEOUT = 20000;
-const DEADLINE = 5000;
+const DEADLINE = 3000;
 
 export const FRAME_TIME = 70;
 export const MAX_FRAMES = 56;
@@ -139,7 +139,8 @@ async function convert(url: string, maxSize: number, moving: boolean): Promise<F
 	throw failure;
 }
 
-const loadOnce = (url: string, maxSize: number, moving: boolean): Promise<Frames | null> =>
+/** Without a deadline, shared with whoever asked for it before */
+export const loadOnce = (url: string, maxSize: number, moving: boolean): Promise<Frames | null> =>
 	remember(
 		`${maxSize}:${moving}:${url}`,
 		() =>

@@ -2,6 +2,7 @@ import type { RequestHandler } from './$types';
 
 import { countOwned, getWorn, canMove } from '#lib/server/preview/worn.ts';
 import { embedResponse } from '#lib/server/preview/embed.ts';
+import { prepareImage } from '#lib/server/preview/index.ts';
 import { createTranslator } from '#lib/server/i18n.ts';
 import { limitVisitor } from '#lib/server/limit.ts';
 import { toHttpError } from '#lib/server/load.ts';
@@ -21,6 +22,7 @@ export const GET: RequestHandler = async (event) => {
 			deferMotion: true
 		});
 		const [worn, owned] = await Promise.all([getWorn(look, locale), countOwned(look, locale)]);
+		prepareImage(worn);
 		const { name, login, avatar } = look.user!.user;
 		const channel = look.channel?.channel;
 		const { t } = createTranslator(locale);

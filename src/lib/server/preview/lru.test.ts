@@ -27,4 +27,19 @@ describe('createLru', () => {
 		expect(fails).toHaveBeenCalledTimes(1);
 		await expect(remember('a', async () => 'ok')).resolves.toBe('ok');
 	});
+
+	it('keeps a result until its promise settles', async () => {
+		const remember = createLru<string>(6, (value) => value.length);
+		const run = vi.fn(async () => 'abc');
+		const late = Promise.withResolvers<void>();
+
+		await remember('a', run, () => late.promise);
+		await remember('a', run);
+		expect(run).toHaveBeenCalledTimes(1);
+
+		late.resolve();
+		await late.promise;
+		await remember('a', run);
+		expect(run).toHaveBeenCalledTimes(2);
+	});
 });

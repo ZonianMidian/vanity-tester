@@ -4,11 +4,12 @@ import { countOwned, getWorn, canMove } from '#lib/server/preview/worn.ts';
 import { readChannel, userPath } from '#lib/utils/links.ts';
 import { motionUpdates } from '#lib/server/motion.ts';
 import { toHttpError } from '#lib/server/load.ts';
+import { isRobot } from '#lib/server/crawlers.ts';
 import { pageLocale } from '#lib/server/i18n.ts';
 import { getLook } from '#lib/server/look.ts';
 import { redirect } from '@sveltejs/kit';
 
-export const load: PageServerLoad = async ({ params, url, locals }) => {
+export const load: PageServerLoad = async ({ params, url, locals, request }) => {
 	const channelName = readChannel(url);
 	const locale = pageLocale({ locals, url });
 
@@ -38,7 +39,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			paint: worn.paint?.title ?? null
 		},
 		owned,
-		lookMotion: motionUpdates(look.user, look.channel),
+		lookMotion: isRobot(request) ? [] : motionUpdates(look.user, look.channel),
 		missingChannel: channelName && !look.channel ? channelName : null
 	};
 };

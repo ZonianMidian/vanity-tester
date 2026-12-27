@@ -6,6 +6,7 @@ import { checkIndexNow, submitPages } from '#lib/server/indexnow.ts';
 import { readPreferences } from '#lib/tools/preferences.svelte.ts';
 import { parseAcceptLanguage } from '#lib/utils/locale.ts';
 import { motionAttribute } from '#lib/tools/motion.ts';
+import { linkPreview } from '#lib/server/crawlers.ts';
 import { publicOrigin } from '#lib/server/origin.ts';
 import { loadAllLocales } from '#lib/server/i18n.ts';
 import { redisReady } from '#lib/server/redis.ts';
@@ -23,6 +24,9 @@ const analytics =
 		: '';
 
 const MINUTE = 60 * 1000;
+
+/** Link previews only read the head, and the body is a hundred times bigger */
+const withoutBody = (html: string): string => html.replace(/<body[\s\S]*<\/body>/, '<body></body>');
 
 export const init: ServerInit = async () => {
 	await Promise.all([loadAllLocales(), redisReady()]);
@@ -52,10 +56,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.locale = locale;
 	event.locals.theme = theme;
 	event.locals.origin = publicOrigin(event.url);
+	const headOnly = linkPreview(event.request) !== null;
 
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) =>
-			html
+			(headOnly ? withoutBody(html) : html)
 				.replace('%lang%', locale)
 				.replace('%theme%', theme ? `data-theme="${theme}"` : '')
 				.replace('%motion%', motionAttribute(motion))
@@ -66,6 +71,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 		response.headers.set('Content-Language', locale);
 		response.headers.append('Vary', 'Accept-Language, Cookie');
 	}
+
+	// A cache in between could give it to everyone
+	if (headOnly) response.headers.set('Cache-Control', 'private, no-store');
 
 	if (event.isDataRequest || event.url.pathname.startsWith('/api/')) {
 		response.headers.set('X-Robots-Tag', 'noindex');

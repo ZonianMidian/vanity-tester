@@ -2,6 +2,7 @@ import type { UserReference } from '#lib/types/cosmetics.ts';
 import type { RequestHandler } from './$types';
 
 import { embedResponse } from '#lib/server/preview/embed.ts';
+import { prepareImage } from '#lib/server/preview/index.ts';
 import { createTranslator } from '#lib/server/i18n.ts';
 import { getShare } from '#lib/server/shares/index.ts';
 import { canMove } from '#lib/server/preview/worn.ts';
@@ -22,6 +23,7 @@ export const GET: RequestHandler = async (event) => {
 	try {
 		await limitVisitor(event, 'previews');
 		const shared = await getShare(params.id);
+		prepareImage(shared);
 		const { id, name, color, badges, paint, user, channel, createdAt } = shared;
 		const owner = user && (await resolveUser(`id:${user.id}`).catch(() => null));
 

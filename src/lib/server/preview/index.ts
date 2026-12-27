@@ -5,14 +5,16 @@ import type { Card } from './card';
 import { MAX_BADGE_SIZE, drawSiteCard, TEXT_COLOR, LOGO_SIZE, drawCard, fitName } from './card';
 import { CUSTOM_PROVIDER, BADGE_BLUR, PAINT_BLUR, blurImage, blurStyle } from '#lib/custom.ts';
 import { MOVING_PREVIEW, SMALL_PREVIEW, SMALL_PARAM, PREVIEW } from '#lib/seo.ts';
-import { FRAME_TIME, MAX_FRAMES, loadImage, toDataUri } from './images';
+import { FRAME_TIME, MAX_FRAMES, loadImage, toDataUri, loadOnce } from './images';
 import { providers } from '#lib/server/providers/index.ts';
+import { setTimeout as wait } from 'node:timers/promises';
 import { createQueue } from '#lib/server/queue.ts';
 import { etag } from '#lib/server/response.ts';
 import { splitRows, rotate } from './rotation';
 import { log } from '#lib/server/logger.ts';
 import { stillProgress } from './paint';
 import { createLru } from './lru';
+import { canMove } from './worn';
 import sharp from 'sharp';
 
 export interface PreviewLook {
@@ -41,6 +43,8 @@ interface Preview {
 	tag?: string;
 	type: 'image/png' | 'image/gif';
 	complete: boolean;
+	/** Settles when an incomplete card can be drawn better */
+	outdated?: Promise<unknown>;
 }
 
 interface Scene {
@@ -50,10 +54,13 @@ interface Scene {
 	/** ms into the animation where it shows best on its own */
 	best: number;
 	complete: boolean;
+	outdated?: Promise<unknown>;
 	cardAt: (time: number) => Card;
 }
 
 const DAY = 24 * 60 * 60;
+/** Seconds a card with missing images is kept */
+const INCOMPLETE_AGE = 60;
 const MB = 1024 * 1024;
 const TEXTURE_SIZE = 360;
 const MAX_RUNNING = 2;
@@ -139,14 +146,24 @@ async function loadPaint(style: PaintStyle): Promise<LoadedPaint | null> {
 	};
 }
 
+/** The images left out are still loading, or are tried again after a while */
+function lateImages(tasks: Promise<Frames | null>[]): Promise<unknown> {
+	const later = wait(INCOMPLETE_AGE * 1000, null, { ref: false });
+	const arrived = tasks.map(async (task) => {
+		if (!(await task)) throw new Error('Could not load');
+	});
+	return Promise.race([Promise.any(arrived).catch(() => later), later]);
+}
+
 async function prepare(
 	{ name, color, badges, paint }: PreviewLook,
 	format: CardFormat
 ): Promise<Scene> {
 	const badgeSize = Math.ceil((MAX_BADGE_SIZE * sizes[format].width) / PREVIEW.width);
+	const moving = format !== 'still';
 	const [fontSize, images, style] = await Promise.all([
 		fitName(name),
-		Promise.all(badges.map(({ image }) => loadImage(image, badgeSize, format !== 'still'))),
+		Promise.all(badges.map(({ image }) => loadImage(image, badgeSize, moving))),
 		paint && loadPaint(paint.style)
 	]);
 
@@ -154,6 +171,9 @@ async function prepare(
 		const frames = images[i];
 		return frames ? { frames, color: badge.color } : [];
 	});
+
+	const complete = !images.includes(null) && (!paint || !!style);
+	const late = badges.filter((_, i) => !images[i]);
 
 	// Each part keeps its own pace, and loops longer than the frame limit have slower frames
 	const duration = Math.max(
@@ -169,7 +189,10 @@ async function prepare(
 		frames,
 		delay: Math.round(duration / frames),
 		best: style ? style.best : duration / 2,
-		complete: !images.includes(null) && (!paint || !!style),
+		complete,
+		...(!complete && {
+			outdated: lateImages(late.map(({ image }) => loadOnce(image, badgeSize, moving)))
+		}),
 		cardAt: (time) => ({
 			name,
 			color,
@@ -189,7 +212,7 @@ async function render(look: PreviewLook, format: CardFormat): Promise<Preview> {
 	// Its images may be as small as the animation would be
 	if (format !== 'still' && scene.frames === 1) return render(look, 'still');
 
-	const { complete } = scene;
+	const { complete, outdated } = scene;
 	const still = scene.cardAt(scene.best);
 
 	return queued(async () => {
@@ -198,9 +221,15 @@ async function render(look: PreviewLook, format: CardFormat): Promise<Preview> {
 				? {
 						image: await toGif(drawScene(scene), scene.delay, sizes[format]),
 						type: 'image/gif',
-						complete
+						complete,
+						outdated
 					}
-				: { image: await toPng(await drawCard(still)), type: 'image/png', complete };
+				: {
+						image: await toPng(await drawCard(still)),
+						type: 'image/png',
+						complete,
+						outdated
+					};
 		} catch (err) {
 			log.warn('Preview', `Could not draw "${look.name}" as it is`, err);
 
@@ -217,7 +246,7 @@ function toResponse(preview: Preview, maxAge: number): Response {
 		headers: {
 			ETag: preview.tag,
 			'Content-Type': type,
-			'Cache-Control': `public, max-age=${complete ? maxAge : 60}`
+			'Cache-Control': `public, max-age=${complete ? maxAge : INCOMPLETE_AGE}`
 		}
 	});
 }
@@ -254,10 +283,16 @@ export async function previewLook(
 		await remember(
 			key,
 			() => render(look, format),
-			({ complete }) => complete
+			({ complete, outdated }) => complete || (outdated ?? false)
 		),
 		maxAge
 	);
+}
+
+/** Discord asks for the image right after its embed, and gives up if it takes too long */
+export function prepareImage(look: PreviewLook): void {
+	const format = canMove(look) ? 'moving' : 'still';
+	previewLook(look, { maxAge: 0, format }).catch(() => {});
 }
 
 const logoFiles = import.meta.glob<string>('../../../../static/logos/*.{svg,webp}', {
