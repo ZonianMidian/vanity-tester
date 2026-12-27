@@ -12,6 +12,7 @@
 		alt = '',
 		color = undefined,
 		veiled = false,
+		lazy = false,
 		class: className = '',
 		style = undefined
 	}: {
@@ -19,6 +20,7 @@
 		alt?: string;
 		color?: string;
 		veiled?: boolean;
+		lazy?: boolean;
 		class?: string;
 		style?: string;
 	} = $props();
@@ -46,9 +48,9 @@
 
 		<img
 			bind:this={element}
+			loading={lazy ? 'lazy' : undefined}
 			{src}
 			{alt}
-			loading="lazy"
 			decoding="async"
 			draggable="false"
 			class={[

@@ -59,6 +59,7 @@
 				{@attach tooltip(() => tester.describe(badge))}
 			>
 				<BadgeImage
+					lazy
 					src={shown.image}
 					alt={badge.title}
 					color={shown.color}
