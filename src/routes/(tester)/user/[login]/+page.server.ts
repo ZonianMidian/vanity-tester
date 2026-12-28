@@ -3,6 +3,7 @@ import type { PageServerLoad } from './$types';
 import { countOwned, getWorn, canMove } from '#lib/server/preview/worn.ts';
 import { readChannel, userPath } from '#lib/utils/links.ts';
 import { motionUpdates } from '#lib/server/motion.ts';
+import { submitPage } from '#lib/server/indexnow.ts';
 import { toHttpError } from '#lib/server/load.ts';
 import { isRobot } from '#lib/server/crawlers.ts';
 import { pageLocale } from '#lib/server/i18n.ts';
@@ -30,6 +31,8 @@ export const load: PageServerLoad = async ({ params, url, locals, request }) => 
 	}
 
 	const [worn, owned] = await Promise.all([getWorn(look, locale), countOwned(look, locale)]);
+	// Without any, the page asks not to be indexed
+	if (owned.badges || owned.paints) submitPage(userPath(login));
 
 	return {
 		...look,

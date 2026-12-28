@@ -1,8 +1,8 @@
 import type { HandleServerError, ServerInit, Handle } from '@sveltejs/kit/hooks';
 
 import { LANGUAGE_PARAM, defaultLocale, resolveLocale } from '#lib/i18n/index.ts';
+import { submitSitePages, checkIndexNow } from '#lib/server/indexnow.ts';
 import { refreshCatalogs, getCatalog } from '#lib/server/cosmetics.ts';
-import { checkIndexNow, submitPages } from '#lib/server/indexnow.ts';
 import { readPreferences } from '#lib/tools/preferences.svelte.ts';
 import { parseAcceptLanguage } from '#lib/utils/locale.ts';
 import { motionAttribute } from '#lib/tools/motion.ts';
@@ -38,8 +38,8 @@ export const init: ServerInit = async () => {
 
 	checkIndexNow();
 	// IndexNow opens the site to check the key, so it has to be running
-	setTimeout(submitPages, MINUTE).unref();
-	setInterval(submitPages, 60 * MINUTE).unref();
+	setTimeout(submitSitePages, MINUTE).unref();
+	setInterval(submitSitePages, 60 * MINUTE).unref();
 };
 
 export const handle: Handle = async ({ event, resolve }) => {

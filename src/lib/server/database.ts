@@ -40,7 +40,14 @@ const migrations = [
 	`CREATE TABLE settings (
 		name TEXT PRIMARY KEY,
 		value TEXT NOT NULL
-	) STRICT;`
+	) STRICT;`,
+
+	`CREATE TABLE submissions (
+		url TEXT PRIMARY KEY,
+		version TEXT NOT NULL
+	) STRICT;
+
+	DROP TABLE settings;`
 ];
 
 const state = globalThis as typeof globalThis & { __vanityDatabase?: DatabaseSync };
