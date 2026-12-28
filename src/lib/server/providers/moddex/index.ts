@@ -12,6 +12,7 @@ interface RosterBadge {
 	name: string;
 	animated: boolean;
 	images: ChatImages;
+	holders: number;
 	users: string[];
 }
 
@@ -38,11 +39,12 @@ export default defineProvider({
 		return {
 			badges: badges
 				.filter(({ images }) => images?.['4']?.startsWith('https://'))
-				.map(({ slug, name, animated, images, users }) => ({
+				.map(({ slug, name, animated, images, holders, users }) => ({
 					id: slug,
 					title: name,
 					image: images['4'],
 					animated: animated,
+					count: holders,
 					users: Array.isArray(users) ? users : []
 				}))
 		};
