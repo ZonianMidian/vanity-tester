@@ -24,14 +24,31 @@
 		children: Snippet;
 	} = $props();
 
+	let section = $state<HTMLElement>();
+	let header = $state<HTMLElement>();
 	let brokenLogo = $state(false);
 	const id = $props.id();
 	const headingId = `${id}-heading`;
 	const panelId = `${id}-panel`;
+
+	/** Closing a section halfway through leaves its header where it was, not further down the page */
+	function keepInPlace() {
+		if (!section || !header) return;
+		const hidden = header.getBoundingClientRect().top - section.getBoundingClientRect().top;
+		if (hidden > 0) scrollBy({ top: -hidden, behavior: 'instant' });
+	}
 </script>
 
-<section aria-labelledby={headingId} class="bg-base-100 rounded-xl">
-	<h2 id={headingId} class="m-0">
+<section
+	bind:this={section}
+	aria-labelledby={headingId}
+	class="bg-base-100 overflow-clip rounded-xl"
+>
+	<h2
+		bind:this={header}
+		id={headingId}
+		class="bg-base-100 before:bg-base-100 sticky top-[calc(4rem+var(--preview-height,4.5rem))] z-10 m-0 before:absolute before:inset-x-0 before:bottom-full before:h-3"
+	>
 		<button
 			type="button"
 			class="hover:bg-base-content/5 focus-visible:outline-accent flex w-full cursor-pointer items-center gap-2 rounded-xl p-3 text-left transition-colors select-none focus-visible:outline-2 focus-visible:-outline-offset-2 sm:gap-3 sm:p-4"
@@ -66,13 +83,19 @@
 				aria-hidden="true"
 			/>
 		</button>
+		{#if open}
+			<span class="border-base-content/10 mx-3 block border-t sm:mx-4"></span>
+		{/if}
 	</h2>
 
 	{#if open}
-		<div id={panelId} transition:expand class="px-3 pb-3 sm:px-4 sm:pb-4">
-			<div class="border-base-content/10 border-t pt-3 sm:pt-4">
-				{@render children()}
-			</div>
+		<div
+			id={panelId}
+			transition:expand
+			onoutroend={keepInPlace}
+			class="isolate p-3 [--focus-margin:10rem] sm:p-4"
+		>
+			{@render children()}
 		</div>
 	{/if}
 </section>

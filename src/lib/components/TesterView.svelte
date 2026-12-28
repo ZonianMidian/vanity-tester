@@ -51,6 +51,7 @@
 	let paintDialog = $state<PaintDialog>();
 	let confirmDialog = $state<ConfirmDialog>();
 	let background = $state<'dark' | 'light'>();
+	let previewHeight = $state<number>();
 	let statusMessage = $state('');
 	let wasLoading = false;
 	let lastQuery = '';
@@ -228,6 +229,7 @@
 			class="space-y-6 transition-opacity aria-busy:opacity-90 aria-busy:delay-200"
 			inert={loading}
 			aria-busy={loading}
+			style:--preview-height={previewHeight ? `${previewHeight}px` : undefined}
 		>
 			{#if missingChannel}
 				<div
@@ -255,7 +257,7 @@
 				</div>
 			{/if}
 
-			<Preview {tester} theme={background} />
+			<Preview {tester} theme={background} bind:height={previewHeight} />
 
 			<ChatPreview {tester} bind:background />
 

@@ -11,7 +11,11 @@
 
 	import BadgeImage from '#lib/components/BadgeImage.svelte';
 
-	let { tester, theme }: { tester: Tester; theme?: 'dark' | 'light' } = $props();
+	let {
+		tester,
+		theme,
+		height = $bindable()
+	}: { tester: Tester; theme?: 'dark' | 'light'; height?: number } = $props();
 
 	const preferences = getPreferences();
 
@@ -113,6 +117,7 @@
 </script>
 
 <section
+	bind:offsetHeight={height}
 	data-theme={theme}
 	aria-label={$_('preview.region')}
 	class="bg-base-100 rounded-box border-base-content/10 sticky top-16 z-30 border shadow-sm"

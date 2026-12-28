@@ -22,7 +22,7 @@
 </script>
 
 {#if remaining > 0}
-	<div bind:this={sentinel} in:appear class="mt-4 flex min-h-10 justify-center">
+	<div bind:this={sentinel} in:appear class="show-more mt-4 flex min-h-10 justify-center">
 		<span
 			role="status"
 			aria-label={$_('lookup.loading')}
