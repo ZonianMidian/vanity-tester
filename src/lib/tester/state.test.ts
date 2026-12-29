@@ -262,10 +262,10 @@ it('veils what others created until the visitor accepts it, once per link', () =
 	const tester = new Tester({ catalog: catalog(), shared: look });
 
 	expect(tester.veiled).toBe(true);
-	expect(tester.customPaintsFound[0].style.image).toContain('blur=');
+	expect(tester.customPaintsFound[0].style.filter).toBe('blur(0.2em)');
 
 	tester.unveil();
-	expect(tester.customPaintsFound[0].style.image).not.toContain('blur=');
+	expect(tester.customPaintsFound[0].style.filter).toBeNull();
 	expect(new Tester({ catalog: catalog(), shared: look }).veiled).toBe(false);
 	expect(new Tester({ catalog: catalog() }).veiled).toBe(false);
 });

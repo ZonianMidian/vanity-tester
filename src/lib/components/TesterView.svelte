@@ -2,7 +2,9 @@
 	import type { ProviderInfo, SharedLook } from '#lib/types/cosmetics.ts';
 	import type { Tester } from '#lib/tester/state.svelte.ts';
 
+	import { deleteDiscarded, discardUploads, unusedUploads } from '#lib/tester/uploads.svelte.ts';
 	import { TriangleAlert, PencilRuler, Pencil, Trash } from '@lucide/svelte';
+	import { CUSTOM_PROVIDER, customImages, pickCustom } from '#lib/custom.ts';
 	import { getPreferences } from '#lib/tools/preferences.svelte.ts';
 	import { library } from '#lib/tester/custom.svelte.ts';
 	import { tooltip } from '#lib/tools/tooltip.svelte.ts';
@@ -10,6 +12,7 @@
 	import { isDarkMode } from '#lib/tools/theme.ts';
 	import { track } from '#lib/tools/analytics.ts';
 	import { sortItems } from '#lib/utils/sort.ts';
+	import { createRef } from '#lib/cosmetics.ts';
 	import { navigating, page } from '$app/state';
 	import { locale, _ } from 'svelte-i18n';
 	import { onMount } from 'svelte';
@@ -57,6 +60,8 @@
 	let lastQuery = '';
 
 	onMount(() => library.restore());
+
+	onMount(() => void deleteDiscarded());
 
 	onMount(() => isDarkMode.subscribe((dark) => (background = dark ? 'dark' : 'light')));
 
@@ -159,11 +164,20 @@
 	}
 
 	function removeCustom(kind: 'badges' | 'paints', id: string, title: string) {
+		const all = tester.custom.toJSON();
+		const removed = pickCustom(all, [createRef(CUSTOM_PROVIDER, id)]);
+		const rest = { ...all, [kind]: all[kind].filter((item) => item.id !== id) };
+		const saved = tester.custom === library ? [] : [library];
+		const images = unusedUploads(customImages(removed), rest, ...saved);
+
 		confirmDialog?.ask({
 			title: $_('custom.delete_confirm', { values: { title } }),
-			message: $_('custom.irreversible'),
+			message: $_(images.length ? 'custom.irreversible_upload' : 'custom.irreversible'),
 			action: $_('custom.remove'),
-			onconfirm: () => tester.removeCustom(kind, id)
+			onconfirm: () => {
+				tester.removeCustom(kind, id);
+				discardUploads(images);
+			}
 		});
 	}
 

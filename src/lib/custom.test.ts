@@ -6,6 +6,7 @@ import {
 	toPackedColor,
 	createLayer,
 	designStyle,
+	badgeImage,
 	MAX_CUSTOM,
 	readCustom,
 	blurStyle
@@ -44,6 +45,17 @@ describe('custom badges', () => {
 		expect(badge.image).not.toContain('blur=');
 		expect(badge.image).not.toMatch(/[()'"]/);
 	});
+
+	it.each([
+		['https://example.org/a.png', true],
+		['http://example.org/a.png', false],
+		['https://192.168.1.1/a.png', false],
+		['https://[::1]/a.png', false],
+		['https://localhost/a.png', false],
+		['https://router.local/a.png', false]
+	])('fall back to the original only when it is public: %s', (url, expected) => {
+		expect(new URL(badgeImage(url)).searchParams.has('default')).toBe(expected);
+	});
 });
 
 describe('designStyle', () => {
@@ -72,7 +84,7 @@ describe('designStyle', () => {
 			[
 				'linear-gradient(45deg, #FF0000 0%, #FF0000 0%)',
 				'repeating-radial-gradient(ellipse, #FF0000 25%, #0000FF80 100%)',
-				`url("https://wsrv.nl/?url=https%3A%2F%2Fexample.org%2Fa.gif&n=-1&w=256&h=256&fit=inside")`,
+				`url("https://wsrv.nl/?url=https%3A%2F%2Fexample.org%2Fa.gif&n=-1&w=256&h=256&fit=inside&output=webp&default=1")`,
 				'linear-gradient(#0000FF80, #0000FF80)'
 			].join(', ')
 		);
@@ -82,7 +94,7 @@ describe('designStyle', () => {
 			repeat: 'no-repeat, repeat-x, no-repeat, repeat'
 		});
 		expect(style.filter).toBe('drop-shadow(#FF0000 1px -1px 2px)');
-		expect(blurStyle(style, 5).image).toContain('&fit=inside&blur=5")');
+		expect(blurStyle(style, 5).image).toContain('&fit=inside&output=webp&blur=5")');
 		expect(blurStyle(style, 5).image.match(/blur=/g)).toHaveLength(1);
 	});
 });

@@ -2,6 +2,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { decodeFrames, movingFormat } from './ffmpeg';
 import { requestOk } from '#lib/server/http.ts';
 import { log } from '#lib/server/logger.ts';
+import { blurOriginal } from './original';
 import { createLru } from './lru';
 import sharp from 'sharp';
 
@@ -49,8 +50,16 @@ export function asWebp(image: string): string {
 	return `${PROXY}?${new URLSearchParams({ url: image, n: '-1', output: 'webp' })}`;
 }
 
-/** Addresses to try in order. Going through wsrv.nl is slower, and it refuses some domains */
-const sourcesOf = (url: string): string[] => [...new Set([url, asWebp(url)])];
+type Download = () => Promise<Buffer<ArrayBuffer>>;
+
+/** Tried in order. Going through wsrv.nl is slower, and it refuses some domains */
+function sourcesOf(url: string): Map<string, Download> {
+	const sources = new Map([url, asWebp(url)].map((source) => [source, () => download(source)]));
+	if (url.startsWith(PROXY) && new URL(url).searchParams.has('blur')) {
+		sources.set(`original:${url}`, () => blurOriginal(url));
+	}
+	return sources;
+}
 
 export const toDataUri = (png: Buffer): string => `data:image/png;base64,${png.toString('base64')}`;
 
@@ -125,13 +134,9 @@ async function decode(
 
 async function convert(url: string, maxSize: number, moving: boolean): Promise<Frames> {
 	let failure: unknown;
-	for (const source of sourcesOf(url)) {
+	for (const [source, load] of sourcesOf(url)) {
 		try {
-			return await decode(
-				await rememberFile(source, () => download(source)),
-				maxSize,
-				moving
-			);
+			return await decode(await rememberFile(source, load), maxSize, moving);
 		} catch (err) {
 			failure = err;
 		}

@@ -38,9 +38,13 @@ export interface AppConfig {
 	twitch: {
 		clientId: string;
 	};
+	uploads: {
+		url: string;
+	};
 	limits: {
 		api: number;
 		shares: number;
+		uploads: number;
 		fresh: number;
 		previews: number;
 	};

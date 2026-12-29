@@ -13,6 +13,10 @@ const messages: Record<string, string> = {
 	'error.share_not_found': 'There is no look with that ID',
 	'error.share_invalid': 'The body does not describe a look',
 	'error.share_too_large': 'The body is too large',
+	'error.upload_kind': 'The kind has to be "badge" or "paint"',
+	'error.upload_unsupported': 'Only images and videos that can be read are accepted',
+	'error.upload_too_large': 'The file is too large',
+	'error.uploads_busy': 'There are too many uploads at once, try again later',
 	'error.endpoint_not_found': 'There is no endpoint here, they are documented in /api',
 	'status.429': 'Too many requests, try again later'
 };
@@ -49,6 +53,7 @@ export function endpoint<T extends RequestEvent>(
 		try {
 			await limitVisitor(event, 'api');
 			const body = await handler(event);
+			if (body instanceof Response) return body;
 
 			const seconds = typeof maxAge === 'function' ? maxAge(event) : maxAge;
 			if (seconds) {

@@ -7,6 +7,7 @@ const server = { ...read('example_config.json').server, ...read(configPath).serv
 process.env.HOST ??= server.host;
 process.env.PORT ??= String(server.port);
 if (server.origin) process.env.ORIGIN ??= server.origin;
+process.env.BODY_SIZE_LIMIT ??= '16M';
 if (server.addressHeader) process.env.ADDRESS_HEADER ??= server.addressHeader;
 
 if (!existsSync('build/index.js')) {

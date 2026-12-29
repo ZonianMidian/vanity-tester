@@ -14,21 +14,26 @@
 	} from '#lib/custom.ts';
 	import { LoaderCircle, PencilRuler, AlignLeft, ImageOff, Link, Type, X } from '@lucide/svelte';
 	import { getPreferences } from '#lib/tools/preferences.svelte.ts';
+	import { UploadSession } from '#lib/tester/uploads.svelte.ts';
 	import { DEFAULT_NAME, paintCss } from '#lib/cosmetics.ts';
+	import { library } from '#lib/tester/custom.svelte.ts';
 	import { tooltip } from '#lib/tools/tooltip.svelte.ts';
 	import { debounce } from '#lib/utils/debounce.ts';
 	import { track } from '#lib/tools/analytics.ts';
 	import { _ } from 'svelte-i18n';
 
+	import ImageUpload from '#lib/components/custom/ImageUpload.svelte';
 	import BadgeImage from '#lib/components/BadgeImage.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 
 	let { tester }: { tester: Tester } = $props();
 
 	const preferences = getPreferences();
+	const uploads = new UploadSession();
 
 	let dialog = $state<HTMLDialogElement>();
 	let editing = $state<string | null>(null);
+	let saved = false;
 	let url = $state('');
 	let title = $state('');
 	let description = $state('');
@@ -47,6 +52,7 @@
 
 	export function open(badge?: CustomBadge) {
 		editing = badge?.id ?? null;
+		saved = false;
 		url = badge?.url ?? '';
 		title = badge?.title ?? '';
 		description = badge?.description ?? '';
@@ -71,6 +77,17 @@
 		};
 	});
 
+	function useImage(value: string) {
+		showSource.cancel();
+		url = value;
+		source = value || null;
+	}
+
+	function handleClose() {
+		showSource.cancel();
+		uploads.close(saved, tester.custom, library);
+	}
+
 	function save(event: SubmitEvent) {
 		event.preventDefault();
 		const parsed = parseImageUrl(url);
@@ -83,6 +100,7 @@
 			url: parsed
 		});
 		if (!editing) track('custom', { kind: 'badge' });
+		saved = true;
 		dialog?.close();
 	}
 </script>
@@ -91,7 +109,7 @@
 	bind:this={dialog}
 	class="modal modal-bottom sm:modal-middle"
 	aria-labelledby="badge-dialog-title"
-	onclose={() => showSource.cancel()}
+	onclose={handleClose}
 >
 	<form class="modal-box bg-base-200 space-y-4 p-5" onsubmit={save}>
 		<div class="flex items-center justify-between gap-2">
@@ -138,6 +156,7 @@
 					{$_('custom.invalid_url')}
 				</p>
 			{/if}
+			<ImageUpload {uploads} kind="badge" {url} target={() => useImage} />
 		</div>
 
 		<TextField

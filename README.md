@@ -18,7 +18,7 @@ Browse the catalog at `/` or enter a Twitch login to see the user's cosmetics.
 SvelteKit with adapter-node, Svelte 5, TypeScript, Tailwind CSS, daisyUI and svelte-i18n.
 Node.js 24 or newer and pnpm are required. Node's built-in SQLite stores identities and shared looks.
 Redis is optional. Caches and rate limits fall back to process memory when Redis is unavailable.
-FFmpeg (`ffmpeg` and `ffprobe` in the `PATH`) is optional. Without it, previews cannot animate badges in animated AVIF or APNG.
+FFmpeg (`ffmpeg` and `ffprobe` in the `PATH`) is optional. Without it, previews cannot animate badges in animated AVIF or APNG, and visitors cannot upload those or videos.
 
 ## Setup
 
@@ -69,8 +69,10 @@ Omitted keys, at any depth, use the values in [example_config.json](example_conf
 | `providers.deadline`   | Milliseconds to wait before a provider continues loading in the background.                 |
 | `providers.disabled`   | Array of provider IDs to skip, e.g. `["chatty"]`.                                           |
 | `twitch.clientId`      | Client ID for Twitch GraphQL requests.                                                      |
+| `uploads.url`          | Site that stores uploaded images. Any domain of the i.spanix.team network works.            |
 | `limits.api`           | API requests per client per minute.                                                         |
 | `limits.shares`        | Share links created per client per minute.                                                  |
+| `limits.uploads`       | Images converted to upload them as custom badges and paints per client per minute.          |
 | `limits.fresh`         | User lookups with `?fresh=1` or `?fresh=true` per client per minute.                        |
 | `limits.previews`      | Images for link previews (`/og/...`) per client per minute.                                 |
 | `indexNow.key`         | [IndexNow](https://www.indexnow.org) key, 8 to 128 letters, digits or dashes. Empty is off. |
@@ -114,7 +116,7 @@ docs/                Contributor guides
 Open `/api` for interactive Swagger documentation or download the OpenAPI document at `/api/openapi.yml`. No key is needed.
 
 - Each IPv4 address or IPv6 /64 can make 120 JSON requests per minute. Past that, the API answers `429` with `Retry-After`.
-- Creating share links and looking up users with `?fresh=1`, which refreshes data older than 30 seconds, count towards that limit and have another of 10 per minute each.
+- Creating share links, converting images and looking up users with `?fresh=1`, which refreshes data older than 30 seconds, count towards that limit and have another of 10 per minute each.
 - Preview images and Discord layouts (`/og/...`) have a separate limit of 120 per minute, without `Retry-After`.
 - Public responses include `Cache-Control` and an `ETag`; send it back in `If-None-Match` to get `304 Not Modified`.
 - API errors look like `{"error":{"status":404,"message":"There is no look with that ID"}}`.

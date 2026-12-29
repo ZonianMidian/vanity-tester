@@ -23,6 +23,10 @@ export const MAX_SHADOWS = 5;
 export const MAX_TITLE_LENGTH = 32;
 export const MAX_DESCRIPTION_LENGTH = 160;
 export const MAX_URL_LENGTH = 500;
+export const MAX_UPLOAD_MB = 15;
+
+export const uploadKinds = ['badge', 'paint'] as const;
+export type UploadKind = (typeof uploadKinds)[number];
 
 export const layerTypes: CustomLayerType[] = [
 	'LINEAR_GRADIENT',
@@ -39,7 +43,8 @@ export const layerRepeats: CustomLayerRepeat[] = [
 	'space'
 ];
 
-const BADGE_SIZE = 72;
+/** The biggest size of Twitch */
+export const BADGE_SIZE = 72;
 const TEXTURE_SIZE = 256;
 
 export const BADGE_BLUR = 20;
@@ -82,14 +87,39 @@ export function parseImageUrl(value: unknown): string | null {
 	}
 }
 
-/** Proxy custom images so viewers never contact the author's server directly */
+/** In the site that has the image, even if the configured one changed since then */
+export const deletionLink = (image: string, key: string): string =>
+	new URL(`/api/delete?key=${encodeURIComponent(key)}`, image).href;
+
+/** Leaves out addresses inside the network of whoever is looking */
+export function isPublic(value: string): boolean {
+	const { protocol, hostname } = new URL(value);
+	return (
+		protocol === 'https:' &&
+		/\.[a-z][a-z\d-]*$/.test(hostname) &&
+		!/\.(?:local|localhost|internal|lan|home|arpa|test)$/.test(hostname)
+	);
+}
+
+/** `default=1` sends the browser to the original when the proxy refuses it */
 function proxied(url: string, size: number): string {
-	const query = new URLSearchParams({ url, n: '-1', w: `${size}`, h: `${size}`, fit: 'inside' });
+	const query = new URLSearchParams({
+		url,
+		n: '-1',
+		w: `${size}`,
+		h: `${size}`,
+		fit: 'inside',
+		output: 'webp',
+		...(isPublic(url) && { default: '1' })
+	});
 	return `https://wsrv.nl/?${query}`;
 }
 
+/** For the server, because browsers have no fallback when the proxy refuses the image */
 export function blurImage(image: string, amount: number): string {
 	const url = new URL(image);
+	// The original would not be blurred
+	url.searchParams.delete('default');
 	url.searchParams.set('blur', `${amount}`);
 	return url.href;
 }
@@ -101,6 +131,12 @@ export const blurStyle = (style: PaintStyle, amount: number): PaintStyle => ({
 		(_, url: string) => `url("${blurImage(url, amount)}")`
 	)
 });
+
+/** Blurs the painted name instead of the image, which works with any domain */
+export const veilStyle = (style: PaintStyle): PaintStyle =>
+	style.image.includes('url(')
+		? { ...style, filter: [style.filter, 'blur(0.2em)'].filter(Boolean).join(' ') }
+		: style;
 
 export const toHexColor = (color: number): string => {
 	const hex = (color >>> 0).toString(16).padStart(8, '0').toUpperCase();
@@ -255,6 +291,11 @@ export function pickCustom(custom: CustomCosmetics, used: Iterable<string>): Cus
 
 	return { badges: custom.badges.filter(keep), paints: custom.paints.filter(keep) };
 }
+
+export const customImages = ({ badges, paints }: CustomCosmetics): string[] => [
+	...badges.map(({ url }) => url),
+	...paints.flatMap(({ design }) => design.gradients.map(({ image_url }) => image_url))
+];
 
 export const badgeImage = (url: string): string => proxied(url, BADGE_SIZE);
 

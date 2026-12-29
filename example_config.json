@@ -34,9 +34,13 @@
 	"twitch": {
 		"clientId": "kimne78kx3ncx6brgo4mv6wki5h1ko"
 	},
+	"uploads": {
+		"url": "https://i.spanix.team"
+	},
 	"limits": {
 		"api": 120,
 		"shares": 10,
+		"uploads": 10,
 		"fresh": 10,
 		"previews": 120
 	},

@@ -24,6 +24,8 @@ declare global {
 			catalogMotion?: MotionUpdates;
 			lookMotion?: MotionUpdates;
 			origin: string;
+			/** Site that stores the uploaded images */
+			uploader: string;
 			linkPreview: LinkPreview | null;
 			locale: string;
 			/** Language of the `hl` parameter */

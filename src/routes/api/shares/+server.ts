@@ -5,6 +5,7 @@ import { previewLook } from '#lib/server/preview/index.ts';
 import { createShare } from '#lib/server/shares/index.ts';
 import { limitVisitor } from '#lib/server/limit.ts';
 import { RequestError } from '#lib/server/http.ts';
+import { readBody } from '#lib/server/body.ts';
 import { log } from '#lib/server/logger.ts';
 import { endpoint } from '../endpoint';
 
@@ -13,19 +14,10 @@ const MAX_BYTES = 128 * 1024;
 const tooLarge = (): RequestError => new RequestError(413, 'error.share_too_large');
 
 async function readJson(request: Request): Promise<unknown> {
-	if (Number(request.headers.get('content-length')) > MAX_BYTES) throw tooLarge();
-
-	const chunks: Uint8Array[] = [];
-	let size = 0;
-
-	for await (const chunk of request.body?.values({ preventCancel: true }) ?? []) {
-		size += chunk.length;
-		if (size > MAX_BYTES) throw tooLarge();
-		chunks.push(chunk);
-	}
+	const body = await readBody(request, MAX_BYTES, tooLarge);
 
 	try {
-		return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+		return JSON.parse(body.toString('utf8'));
 	} catch {
 		throw new RequestError(400, 'error.share_invalid');
 	}

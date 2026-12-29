@@ -2,7 +2,7 @@ import { createQueue } from '#lib/server/queue.ts';
 import { isMoving } from '#lib/server/files.ts';
 import { execFile } from 'node:child_process';
 
-type Format = 'mov' | 'apng';
+type Format = 'mov' | 'apng' | 'matroska';
 
 interface Stream {
 	index: number;
@@ -15,21 +15,22 @@ interface FrameOptions {
 	maxFrames: number;
 	/** Milliseconds between frames */
 	frameTime: number;
+	timeout?: number;
 }
 
 const TIMEOUT = 10_000;
-const MAX_OUTPUT = 64 * 1024 * 1024;
+const MAX_OUTPUT = 96 * 1024 * 1024;
 const MAX_PIXELS = 4096 * 4096;
 
 const queued = createQueue(2);
 
-function run(command: string, args: string[], input: Buffer): Promise<Buffer> {
+function run(command: string, args: string[], input: Buffer, timeout = TIMEOUT): Promise<Buffer> {
 	const options = {
 		killSignal: 'SIGKILL',
 		maxBuffer: MAX_OUTPUT,
 		windowsHide: true,
 		encoding: 'buffer',
-		timeout: TIMEOUT
+		timeout
 	} as const;
 
 	return new Promise((resolve, reject) => {
@@ -42,16 +43,20 @@ function run(command: string, args: string[], input: Buffer): Promise<Buffer> {
 	});
 }
 
-/** The format is never guessed, because some of the ones FFmpeg knows can open other files */
+/**
+ * The format is never guessed, because some of the ones FFmpeg knows can open other files. Videos
+ * often have their index at the end, and only the cache lets it go back
+ */
 const readAs = (format: Format): string[] => [
-	...['-protocol_whitelist', 'pipe', '-max_pixels', `${MAX_PIXELS}`],
-	...['-f', format, '-i', 'pipe:0']
+	...['-protocol_whitelist', 'cache,pipe', '-max_pixels', `${MAX_PIXELS}`],
+	...['-f', format, '-i', format === 'mov' ? 'cache:pipe:0' : 'pipe:0']
 ];
 
 /** Animated AVIFs also hold a still image, and their transparency is a gray video on its own */
 async function findStreams(file: Buffer): Promise<string> {
 	const args = ['-show_entries', 'stream=index,pix_fmt,nb_frames', '-of', 'json'];
-	const output = await run('ffprobe', [...args, ...readAs('mov')], file);
+	const input = ['-select_streams', 'v', ...readAs('mov')];
+	const output = await run('ffprobe', [...args, ...input], file);
 	const { streams } = JSON.parse(output.toString()) as { streams: Stream[] };
 
 	const framesOf = ({ nb_frames }: Stream): number => Number(nb_frames) || 0;
@@ -88,14 +93,14 @@ export async function movingFormat(file: Buffer<ArrayBuffer>): Promise<Format | 
 	return isKnown && (await isMoving(file)) ? format : null;
 }
 
-/** PNG frames of a moving image at a constant pace */
+/** PNG frames of a moving image or video at a constant pace */
 export const decodeFrames = (
 	file: Buffer,
 	format: Format,
-	{ maxSize, maxFrames, frameTime }: FrameOptions
+	{ maxSize, maxFrames, frameTime, timeout }: FrameOptions
 ): Promise<Buffer[]> =>
 	queued(async () => {
-		const source = format === 'mov' ? await findStreams(file) : '[0:0]null';
+		const source = format === 'mov' ? await findStreams(file) : '[0:v:0]null';
 		const size = `w='min(iw,${maxSize})':h='min(ih,${maxSize})'`;
 		const filters = [
 			source,
@@ -112,7 +117,8 @@ export const decodeFrames = (
 				...['-filter_complex', filters, '-frames:v', `${maxFrames}`],
 				...['-c:v', 'png', '-f', 'image2pipe', 'pipe:1']
 			],
-			file
+			file,
+			timeout
 		);
 
 		const frames = splitPngs(output);

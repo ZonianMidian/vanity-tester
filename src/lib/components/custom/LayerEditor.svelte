@@ -4,6 +4,7 @@
 		CustomPaintLayer,
 		CustomLayerType
 	} from '#lib/types/cosmetics.ts';
+	import type { UploadSession } from '#lib/tester/uploads.svelte.ts';
 
 	import {
 		parseImageUrl,
@@ -17,17 +18,20 @@
 	import { _ } from 'svelte-i18n';
 
 	import GradientStops from '#lib/components/custom/GradientStops.svelte';
+	import ImageUpload from '#lib/components/custom/ImageUpload.svelte';
 	import Slider from '#lib/components/custom/Slider.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 
 	let {
 		layer = $bindable(),
+		uploads,
 		index,
 		count,
 		onmove,
 		onremove
 	}: {
 		layer: CustomPaintLayer;
+		uploads: UploadSession;
 		index: number;
 		count: number;
 		onmove: (to: number) => void;
@@ -65,6 +69,11 @@
 	function changeType(type: CustomLayerType) {
 		layer.function = type;
 		if (type !== 'URL' && layer.stops.length === 0) layer.stops = createLayer().stops;
+	}
+
+	function imageTarget() {
+		const edited = layer;
+		return (value: string) => (edited.image_url = value);
 	}
 
 	function commitUrl() {
@@ -140,6 +149,7 @@
 					{$_(invalid ? 'custom.invalid_url' : 'custom.broken_image')}
 				</p>
 			{/if}
+			<ImageUpload {uploads} kind="paint" url={layer.image_url} target={imageTarget} />
 		</div>
 	{:else}
 		{#if layer.function === 'LINEAR_GRADIENT'}

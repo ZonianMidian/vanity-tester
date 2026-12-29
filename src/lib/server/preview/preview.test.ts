@@ -1,4 +1,5 @@
 import { samplePages, FRAME_TIME, MAX_FRAMES, asWebp } from './images';
+import { isPublicAddress, downloadPublic } from './original';
 import { splitRows, rotate } from './rotation';
 import { describe, expect, it } from 'vitest';
 import { expandGradients } from './paint';
@@ -53,4 +54,31 @@ describe('images of the previews', () => {
 			'https://moddex.tv/badges/admin/4x.webp'
 		);
 	});
+});
+
+describe('images that wsrv.nl refuses', () => {
+	it.each([
+		['93.184.216.34', true],
+		['2606:4700::1111', true],
+		['127.0.0.1', false],
+		['10.1.2.3', false],
+		['169.254.169.254', false],
+		['172.31.0.1', false],
+		['192.168.1.1', false],
+		['::1', false],
+		['fd00::1', false],
+		['fe80::1', false],
+		['::ffff:127.0.0.1', false],
+		['64:ff9b::7f00:1', false],
+		['2002:7f00:1::', false]
+	])('only come from public addresses: %s', (address, expected) => {
+		expect(isPublicAddress(address)).toBe(expected);
+	});
+
+	it.each(['http://example.org/a.png', 'https://127.0.0.1/a.png', 'https://example.org:8443/a'])(
+		'are never asked to %s',
+		async (address) => {
+			await expect(downloadPublic(address)).rejects.toThrow('Not a public address');
+		}
+	);
 });

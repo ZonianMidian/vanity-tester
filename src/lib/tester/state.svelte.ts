@@ -31,9 +31,8 @@ import {
 	CUSTOM_PROVIDER,
 	toCustomBadge,
 	toCustomPaint,
-	PAINT_BLUR,
 	pickCustom,
-	blurStyle
+	veilStyle
 } from '#lib/custom.ts';
 import { CustomCollection, acknowledged, library } from './custom.svelte';
 import { matchesRelease, type Release } from '#lib/utils/releases.ts';
@@ -150,7 +149,7 @@ export class Tester {
 	readonly customPaints = $derived(
 		this.custom.paints.map((custom) => {
 			const paint = toCustomPaint(custom);
-			return this.veiled ? { ...paint, style: blurStyle(paint.style, PAINT_BLUR) } : paint;
+			return this.veiled ? { ...paint, style: veilStyle(paint.style) } : paint;
 		})
 	);
 

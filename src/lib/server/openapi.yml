@@ -413,6 +413,39 @@ paths:
                 '429': { $ref: '#/components/responses/TooManyRequests' }
                 '500': { $ref: '#/components/responses/InternalError' }
 
+    /api/convert:
+        post:
+            tags: [Images]
+            operationId: convertImage
+            summary: Convert a file to a WebP image for a custom badge or paint
+            description: Same-origin browser requests only. Nothing is stored. Badges become 72×72. Only the first 10 seconds of a video are used, up to 480 pixels per side.
+            parameters:
+                - name: kind
+                  in: query
+                  required: true
+                  description: What the image is for.
+                  schema: { type: string, enum: [badge, paint] }
+            requestBody:
+                required: true
+                description: PNG, JPEG, WebP, GIF, AVIF, MP4, MOV or WebM file of up to 15 MiB.
+                content:
+                    image/*:
+                        schema: { type: string, format: binary }
+                    video/*:
+                        schema: { type: string, format: binary }
+            responses:
+                '200':
+                    description: Converted image, without the metadata of the original
+                    content:
+                        image/webp:
+                            schema: { type: string, format: binary }
+                '400': { $ref: '#/components/responses/InvalidUpload' }
+                '413': { $ref: '#/components/responses/TooLarge' }
+                '415': { $ref: '#/components/responses/InvalidUpload' }
+                '429': { $ref: '#/components/responses/TooManyRequests' }
+                '500': { $ref: '#/components/responses/InternalError' }
+                '503': { $ref: '#/components/responses/TooManyUploads' }
+
     /api/shares/{id}:
         get:
             tags: [Shares]
@@ -446,7 +479,7 @@ paths:
                                               title: Star
                                               description: Favorite
                                               slot: star
-                                              image: 'https://wsrv.nl/?url=https%3A%2F%2Fexample.org%2Fstar.png&n=-1&w=72&h=72&fit=inside'
+                                              image: 'https://wsrv.nl/?url=https%3A%2F%2Fexample.org%2Fstar.png&n=-1&w=72&h=72&fit=inside&output=webp&default=1'
                                         paint:
                                             ref: 'custom:gold'
                                             provider: custom
@@ -861,13 +894,43 @@ components:
                                         }
                                 }
         TooLarge:
-            description: Request body exceeds 128 KiB.
+            description: The request body is over the limit of the endpoint.
             content:
                 application/json:
                     schema: { $ref: '#/components/schemas/Error' }
                     examples:
                         oversizedBody:
                             value: { error: { status: 413, message: 'The body is too large' } }
+        InvalidUpload:
+            description: Unknown kind, or a file that is not an accepted image or video.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/Error' }
+                    examples:
+                        unsupported:
+                            value:
+                                {
+                                    error:
+                                        {
+                                            status: 415,
+                                            message: 'Only images and videos that can be read are accepted'
+                                        }
+                                }
+        TooManyUploads:
+            description: Too many files are being converted at once.
+            content:
+                application/json:
+                    schema: { $ref: '#/components/schemas/Error' }
+                    examples:
+                        busy:
+                            value:
+                                {
+                                    error:
+                                        {
+                                            status: 503,
+                                            message: 'There are too many uploads at once, try again later'
+                                        }
+                                }
         ShareNotFound:
             description: Unknown short link.
             content:
@@ -1223,7 +1286,7 @@ components:
                     type: string
                     format: uri
                     maxLength: 500
-                    description: HTTP or HTTPS image URL without credentials. Images are proxied through wsrv.nl.
+                    description: HTTP or HTTPS image URL without credentials. Images are proxied through wsrv.nl. Browsers load the original when it refuses a public HTTPS address.
         CustomBadge:
             allOf:
                 - $ref: '#/components/schemas/CustomBadgeInput'

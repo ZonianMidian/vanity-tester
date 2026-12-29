@@ -29,7 +29,9 @@
 		X
 	} from '@lucide/svelte';
 	import { getPreferences } from '#lib/tools/preferences.svelte.ts';
+	import { UploadSession } from '#lib/tester/uploads.svelte.ts';
 	import { DEFAULT_NAME, paintCss } from '#lib/cosmetics.ts';
+	import { library } from '#lib/tester/custom.svelte.ts';
 	import { tooltip } from '#lib/tools/tooltip.svelte.ts';
 	import { track } from '#lib/tools/analytics.ts';
 	import { _ } from 'svelte-i18n';
@@ -48,9 +50,11 @@
 	let { tester }: { tester: Tester } = $props();
 
 	const preferences = getPreferences();
+	const uploads = new UploadSession();
 
 	let dialog = $state<HTMLDialogElement>();
 	let editing = $state<string | null>(null);
+	let saved = false;
 	let title = $state('');
 	let design = $state<CustomPaintDesign>(createDesign());
 	let code = $state<string | null>(null);
@@ -70,6 +74,7 @@
 
 	export function open(custom?: CustomPaint) {
 		editing = custom?.id ?? null;
+		saved = false;
 		title = custom?.title ?? '';
 		design = structuredClone(custom?.design ?? createDesign());
 		code = null;
@@ -129,6 +134,7 @@
 		event.preventDefault();
 		tester.saveCustomPaint(current());
 		if (!editing) track('custom', { kind: 'paint' });
+		saved = true;
 		dialog?.close();
 	}
 
@@ -217,6 +223,7 @@
 	bind:this={dialog}
 	class="modal modal-bottom sm:modal-middle"
 	aria-labelledby="paint-dialog-title"
+	onclose={() => uploads.close(saved, tester.custom, library)}
 >
 	<form
 		class="modal-box bg-base-200 flex h-[92dvh] max-h-none w-full flex-col overflow-hidden p-0 sm:h-[88vh] sm:max-w-3xl lg:max-w-5xl"
@@ -326,6 +333,7 @@
 					{#each design.gradients, i (i)}
 						<LayerEditor
 							bind:layer={design.gradients[i]}
+							{uploads}
 							index={i}
 							count={design.gradients.length}
 							onmove={(to) => moveLayer(i, to)}
