@@ -10,6 +10,10 @@ interface TurtegBadge {
 	users: string[];
 }
 
+interface TurtegUser {
+	id: string;
+}
+
 export default defineProvider({
 	id: 'turtegbot',
 	name: NAME,
@@ -32,6 +36,37 @@ export default defineProvider({
 					image,
 					users
 				}))
+		};
+	},
+	async user({ id }) {
+		let userData: { user: TurtegUser } | null = null;
+		try {
+			userData = await requestJson<{ user: TurtegUser }>(
+				NAME,
+				`https://turteg-api.xslash.ovh/v1/users/twitch/${id}`
+			);
+		} catch (err) {
+			if (err instanceof ProviderError && err.status === 404) return {};
+			throw err;
+		}
+		if (!userData?.user) throw new ProviderError(NAME, 502);
+
+		const userId = userData.user.id;
+		if (userId === null) return {};
+		
+		const userBadgesData = await requestJson<{ badges: TurtegBadge[] }>(
+			NAME,
+			`https://turteg-api.xslash.ovh/v1/entitlements/${userId}/badges`
+		);
+		if (!Array.isArray(userBadgesData?.badges)) throw new ProviderError(NAME, 502);
+
+		return {
+			badges: userBadgesData.badges
+				.filter(({ image }) => image?.startsWith('https://'))
+				.map((badge) => badge.id.replace('badge:', '')),
+			activeBadges: userBadgesData.badges
+				.filter(({ users }) => users.includes(id))
+				.map((badge) => badge.id.replace('badge:', ''))
 		};
 	}
 });
