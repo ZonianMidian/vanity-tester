@@ -142,6 +142,25 @@ it('leaves slots that a provider did not declare after its other ones', () => {
 	expect(tester.badges.map(({ title }) => title)).toEqual(['Partner', 'New', 'Other']);
 });
 
+it('finds cosmetics by their title or the name of their provider', () => {
+	const [twitch] = catalog(badge('a', 'Partner')).providers;
+	const wydios = {
+		...twitch,
+		id: 'wydios',
+		name: 'Wydios',
+		badges: [badge('b', 'Founder', { provider: 'wydios', ref: 'wydios:b' })]
+	};
+	const tester = new Tester({ catalog: { providers: [twitch, wydios] } });
+	const search = (query: string) => {
+		tester.query = query;
+		return tester.badgeSections.flatMap(({ badges }) => badges.map(({ title }) => title));
+	};
+
+	expect(search('wydi')).toEqual(['Founder']);
+	expect(search('partner')).toEqual(['Partner']);
+	expect(search('nothing')).toEqual([]);
+});
+
 it('only allows resetting and clearing when they change something', () => {
 	const role = badge('mod/1', 'Moderator', { slot: 'role' });
 	const partner = badge('partner/1', 'Partner');

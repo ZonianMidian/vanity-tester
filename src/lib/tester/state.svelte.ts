@@ -244,8 +244,11 @@ export class Tester {
 	readonly #matches = $derived.by(() => {
 		const query = this.query.trim().toLowerCase();
 		const { format, release, onlyWorn } = this;
+		const found = this.providers
+			.filter(({ id, name }) => [id, name.toLowerCase()].some((text) => text.includes(query)))
+			.map(({ id }) => id);
 		return (item: Badge | Paint) =>
-			item.title.toLowerCase().includes(query) &&
+			(item.title.toLowerCase().includes(query) || found.includes(item.provider)) &&
 			matchesRelease(item, release) &&
 			(!onlyWorn || ('slot' in item ? this.isWorn(item) : this.paint?.ref === item.ref)) &&
 			(format === 'all' ||
