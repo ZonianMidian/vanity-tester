@@ -21,7 +21,6 @@ export default defineProvider({
 	website: WEBSITE,
 	detectMotion: ['badge'],
 	logo: '/logos/streamnook.svg',
-	order: 11,
 	async catalog() {
 		const { badges, users } = await requestJson<Cosmetics>(
 			NAME,

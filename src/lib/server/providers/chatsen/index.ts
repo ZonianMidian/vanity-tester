@@ -29,7 +29,6 @@ export default defineProvider({
 	website: 'https://chatsen.app',
 	detectMotion: ['badge'],
 	logo: '/logos/chatsen.svg',
-	order: 10,
 	slots: ['developer', 'early', 'base', 'patreon'],
 	async catalog() {
 		const [data, tiers] = await Promise.all([

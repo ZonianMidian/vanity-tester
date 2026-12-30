@@ -70,7 +70,6 @@ export default defineProvider({
 	website: 'https://jiltv.app',
 	detectMotion: ['badge', 'paint'],
 	logo: '/logos/jiltv.svg',
-	order: 6,
 	async catalog() {
 		const [{ badges, paints }, owners] = await Promise.all([
 			requestJson<Catalog>(NAME, `${API}/cosmetics/catalog`),

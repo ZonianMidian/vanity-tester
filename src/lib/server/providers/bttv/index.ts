@@ -81,7 +81,7 @@ export default defineProvider({
 	website: 'https://betterttv.com',
 	detectMotion: ['badge', 'paint'],
 	logo: '/logos/bttv.svg',
-	order: 2,
+	order: 3,
 	slots: ['base', 'pro'],
 	async catalog() {
 		const [base, pro, paints] = await Promise.all([

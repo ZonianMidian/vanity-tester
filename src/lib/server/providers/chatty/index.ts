@@ -18,7 +18,6 @@ export default defineProvider({
 	website: 'https://chatty.github.io',
 	detectMotion: ['badge'],
 	logo: '/logos/chatty.svg',
-	order: 8,
 	async catalog() {
 		const data = await requestJson<ChattyBadge[]>(NAME, 'https://tduva.com/res/badges');
 		if (!Array.isArray(data)) throw new ProviderError(NAME, 502);

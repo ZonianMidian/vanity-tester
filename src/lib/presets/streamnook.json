@@ -1,6 +1,5 @@
 {
 	"name": "StreamNook",
-	"order": 11,
 	"logo": "/logos/streamnook.svg",
 	"badgeOrder": [
 		"twitch/staff",

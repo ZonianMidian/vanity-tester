@@ -51,7 +51,6 @@ export default defineProvider({
 	website: 'https://ffzap.com',
 	detectMotion: ['badge'],
 	logo: '/logos/ffzap.webp',
-	order: 4,
 	async catalog() {
 		const list = await requestJson<Supporter[]>(NAME, `${API}/supporters`);
 		if (!Array.isArray(list)) throw new ProviderError(NAME, 502);

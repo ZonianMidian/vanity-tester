@@ -1,6 +1,6 @@
 {
 	"name": "Chatterino",
-	"order": 7,
+	"order": 5,
 	"logo": "/logos/chatterino.svg",
 	"badgeOrder": [
 		"twitch/staff",

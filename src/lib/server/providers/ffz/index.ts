@@ -95,7 +95,7 @@ export default defineProvider({
 	name: NAME,
 	website: 'https://frankerfacez.com',
 	logo: '/logos/ffz.svg',
-	order: 3,
+	order: 2,
 	slots: ['bot', 'base'],
 	async catalog() {
 		const data = await globals.renew();

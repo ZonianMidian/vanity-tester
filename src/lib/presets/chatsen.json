@@ -1,6 +1,5 @@
 {
 	"name": "Chatsen",
-	"order": 10,
 	"logo": "/logos/chatsen.svg",
 	"badgeOrder": [
 		"twitch/staff",

@@ -15,7 +15,6 @@ export default defineProvider({
 	website: 'https://dank.chat',
 	detectMotion: ['badge'],
 	logo: '/logos/dankchat.svg',
-	order: 9,
 	async catalog() {
 		const data = await requestJson<DankBadge[]>(NAME, 'https://flxrs.com/api/badges');
 		if (!Array.isArray(data)) throw new ProviderError(NAME, 502);

@@ -124,7 +124,7 @@ export default defineProvider({
 	name: NAME,
 	website: 'https://7tv.app',
 	logo: '/logos/7tv.svg',
-	order: 5,
+	order: 4,
 	async catalog() {
 		const [data, counts] = await Promise.all([graphql<Catalog>(catalogQuery), getOwners()]);
 		if (!Array.isArray(data.badges?.badges) || !Array.isArray(data.paints?.paints)) {

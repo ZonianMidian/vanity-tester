@@ -1,6 +1,6 @@
 {
 	"name": "7TV",
-	"order": 5,
+	"order": 4,
 	"logo": "/logos/7tv.svg",
 	"badgeOrder": ["twitch/staff", "twitch/role", "twitch/subscriber", "twitch/base", "7tv/base"],
 	"paints": ["7tv"],

@@ -1,6 +1,5 @@
 {
 	"name": "DankChat",
-	"order": 9,
 	"logo": "/logos/dankchat.svg",
 	"badgeOrder": [
 		"twitch/staff",

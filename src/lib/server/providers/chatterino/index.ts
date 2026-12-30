@@ -15,7 +15,7 @@ export default defineProvider({
 	website: 'https://chatterino.com',
 	detectMotion: ['badge'],
 	logo: '/logos/chatterino.svg',
-	order: 7,
+	order: 5,
 
 	async catalog() {
 		const data = await requestJson<{ badges: ChatterinoBadge[] }>(

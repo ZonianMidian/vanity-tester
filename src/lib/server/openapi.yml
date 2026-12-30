@@ -97,7 +97,7 @@ paths:
                                               name: BetterTTV
                                               website: https://betterttv.com
                                               logo: /logos/bttv.svg
-                                              order: 2
+                                              order: 3
                                               slots: [base, pro]
                                               available: true
                                               badges: 28
@@ -106,7 +106,6 @@ paths:
                                               name: Chatterino
                                               website: https://chatterino.com
                                               logo: /logos/chatterino.svg
-                                              order: 7
                                               slots: [base]
                                               available: false
                                               badges: 0
@@ -140,7 +139,7 @@ paths:
                                         name: BetterTTV
                                         website: https://betterttv.com
                                         logo: /logos/bttv.svg
-                                        order: 2
+                                        order: 3
                                         slots: [base, pro]
                                         badges:
                                             - ref: 'bttv:1'
