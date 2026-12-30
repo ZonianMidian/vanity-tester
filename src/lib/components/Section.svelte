@@ -47,7 +47,7 @@
 	<h2
 		bind:this={header}
 		id={headingId}
-		class="bg-neutral before:bg-neutral sticky top-[calc(4.5rem+var(--preview-height,4.5rem))] z-10 m-0 before:absolute before:inset-x-0 before:bottom-full before:h-[calc(0.5rem+var(--preview-height,4.5rem))]"
+		class="bg-neutral before:bg-neutral sticky top-[calc(5rem+var(--preview-height,4.5rem))] z-10 m-0 before:absolute before:inset-x-0 before:bottom-full before:h-3"
 	>
 		<div class="bg-base-100 rounded-t-xl">
 			<button
@@ -97,7 +97,7 @@
 			id={panelId}
 			transition:expand
 			onoutroend={keepInPlace}
-			class="isolate p-3 [--focus-margin:10.5rem] sm:p-4"
+			class="isolate p-3 [--focus-margin:11rem] sm:p-4"
 		>
 			{@render children()}
 		</div>

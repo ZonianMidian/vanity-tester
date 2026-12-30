@@ -489,7 +489,7 @@ html {
 
 /* Keep keyboard focus below the sticky name preview */
 main:has(.preview-stage) :focus-visible:not(dialog *) {
-	scroll-margin-top: var(--focus-margin, 6rem);
+	scroll-margin-top: var(--focus-margin, 6.5rem);
 }
 
 /* Scroll anchoring would follow whatever comes after a list that is still growing, skipping the new items */

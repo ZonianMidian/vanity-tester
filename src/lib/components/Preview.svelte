@@ -116,86 +116,90 @@
 	}
 </script>
 
-<section
-	bind:offsetHeight={height}
-	data-theme={theme}
-	aria-label={$_('preview.region')}
-	class="bg-base-100 rounded-box border-base-content/10 sticky top-16 z-30 border shadow-sm"
+<div
+	class="bg-neutral before:bg-neutral after:bg-neutral sticky top-18 z-30 before:absolute before:inset-x-0 before:bottom-full before:h-2 after:absolute after:inset-x-0 after:top-full after:-z-10 after:h-2"
 >
-	<div class="preview-stage px-3 py-3 sm:px-4">
-		<div
-			class="flex flex-wrap items-center justify-center gap-1 sm:gap-2"
-			style="--badges: {badgeCount}"
-		>
-			{#if badgeCount > 0}
-				<div
-					role="group"
-					aria-label={$_('preview.badges_label')}
-					class="flex flex-wrap items-center justify-center gap-1 sm:gap-2"
-				>
-					{#each tester.badges as badge, i (slotKey(badge))}
-						<button
-							type="button"
-							bind:this={badgeButtons[i]}
-							out:leave
-							class="animate-badge-in focus-visible:outline-accent still:transition-none relative flex shrink-0 cursor-grab items-center justify-center overflow-hidden transition-[transform,opacity] focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing {badge.color
-								? 'rounded-md'
-								: 'rounded-xs'} {dragIndex === i
-								? 'ring-primary z-10 ring-2'
-								: 'hover:opacity-80'}"
-							style="width: clamp(1.5rem, calc(10.5cqi - var(--badges) * 0.4cqi), 3.125rem); height: clamp(1.5rem, calc(10.5cqi - var(--badges) * 0.4cqi), 3.125rem); touch-action: none;"
-							aria-label={$_('preview.badge_hint', {
-								values: { title: badge.title }
-							})}
-							onpointerdown={(e) => handlePointerDown(e, i)}
-							onpointermove={handlePointerMove}
-							onpointerup={finishDrag}
-							onpointercancel={finishDrag}
-							onclick={() => handleBadgeClick(i)}
-							onkeydown={(e) => handleBadgeKeydown(e, i)}
-							{@attach softSwap(() => badge.ref)}
-							{@attach tooltip(() => tester.describeWorn(badge))}
-						>
-							<BadgeImage
-								src={badge.image}
-								alt={badge.title}
-								color={badge.color}
-								veiled={tester.isVeiled(badge)}
-								class="size-full"
-							/>
-						</button>
-					{/each}
-				</div>
-			{/if}
-
+	<section
+		bind:offsetHeight={height}
+		data-theme={theme}
+		aria-label={$_('preview.region')}
+		class="bg-base-100 rounded-box border-base-content/10 border shadow-sm"
+	>
+		<div class="preview-stage px-3 py-3 sm:px-4">
 			<div
-				{@attach softSwap(() => tester.paint?.ref)}
-				{@attach tooltip(() => tester.paint && tester.describePaint(tester.paint))}
-				class="inline-grid max-w-full items-center"
-				style="font-size: clamp(1.375rem, calc(9cqi - var(--badges) * 0.25cqi), 3.125rem); line-height: 1.15;"
+				class="flex flex-wrap items-center justify-center gap-1 sm:gap-2"
+				style="--badges: {badgeCount}"
 			>
-				<input
-					type="text"
-					size={1}
-					value={tester.name}
-					maxlength={MAX_NAME_LENGTH}
-					{...noAutofill}
-					spellcheck="false"
-					aria-label={$_('preview.name_label')}
-					style={nameStyle}
-					class="paint-text caret-base-content focus-visible:outline-accent relative col-start-1 row-start-1 w-0 min-w-full rounded-sm bg-transparent px-1 text-center font-extrabold outline-none focus-visible:outline-2"
-					oninput={(e) => tester.setName(e.currentTarget.value)}
-				/>
-				<span
-					class={[
-						'paint-text pointer-events-none col-start-1 row-start-1 truncate px-1 text-center font-extrabold whitespace-pre before:content-(--text)',
-						{ invisible: tester.name }
-					]}
-					style={tester.blank ? 'background-color: var(--muted)' : nameStyle}
-					style:--text={cssString(displayName)}
-					aria-hidden="true"
-				></span>
+				{#if badgeCount > 0}
+					<div
+						role="group"
+						aria-label={$_('preview.badges_label')}
+						class="flex flex-wrap items-center justify-center gap-1 sm:gap-2"
+					>
+						{#each tester.badges as badge, i (slotKey(badge))}
+							<button
+								type="button"
+								bind:this={badgeButtons[i]}
+								out:leave
+								class="animate-badge-in focus-visible:outline-accent still:transition-none relative flex shrink-0 cursor-grab items-center justify-center overflow-hidden transition-[transform,opacity] focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing {badge.color
+									? 'rounded-md'
+									: 'rounded-xs'} {dragIndex === i
+									? 'ring-primary z-10 ring-2'
+									: 'hover:opacity-80'}"
+								style="width: clamp(1.5rem, calc(10.5cqi - var(--badges) * 0.4cqi), 3.125rem); height: clamp(1.5rem, calc(10.5cqi - var(--badges) * 0.4cqi), 3.125rem); touch-action: none;"
+								aria-label={$_('preview.badge_hint', {
+									values: { title: badge.title }
+								})}
+								onpointerdown={(e) => handlePointerDown(e, i)}
+								onpointermove={handlePointerMove}
+								onpointerup={finishDrag}
+								onpointercancel={finishDrag}
+								onclick={() => handleBadgeClick(i)}
+								onkeydown={(e) => handleBadgeKeydown(e, i)}
+								{@attach softSwap(() => badge.ref)}
+								{@attach tooltip(() => tester.describeWorn(badge))}
+							>
+								<BadgeImage
+									src={badge.image}
+									alt={badge.title}
+									color={badge.color}
+									veiled={tester.isVeiled(badge)}
+									class="size-full"
+								/>
+							</button>
+						{/each}
+					</div>
+				{/if}
+
+				<div
+					{@attach softSwap(() => tester.paint?.ref)}
+					{@attach tooltip(() => tester.paint && tester.describePaint(tester.paint))}
+					class="inline-grid max-w-full items-center"
+					style="font-size: clamp(1.375rem, calc(9cqi - var(--badges) * 0.25cqi), 3.125rem); line-height: 1.15;"
+				>
+					<input
+						type="text"
+						size={1}
+						value={tester.name}
+						maxlength={MAX_NAME_LENGTH}
+						{...noAutofill}
+						spellcheck="false"
+						aria-label={$_('preview.name_label')}
+						style={nameStyle}
+						class="paint-text caret-base-content focus-visible:outline-accent relative col-start-1 row-start-1 w-0 min-w-full rounded-sm bg-transparent px-1 text-center font-extrabold outline-none focus-visible:outline-2"
+						oninput={(e) => tester.setName(e.currentTarget.value)}
+					/>
+					<span
+						class={[
+							'paint-text pointer-events-none col-start-1 row-start-1 truncate px-1 text-center font-extrabold whitespace-pre before:content-(--text)',
+							{ invisible: tester.name }
+						]}
+						style={tester.blank ? 'background-color: var(--muted)' : nameStyle}
+						style:--text={cssString(displayName)}
+						aria-hidden="true"
+					></span>
+				</div>
 			</div>
 		</div>
-	</div>
-</section>
+	</section>
+</div>
