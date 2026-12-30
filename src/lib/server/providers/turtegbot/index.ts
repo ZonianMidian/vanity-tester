@@ -53,7 +53,7 @@ export default defineProvider({
 
 		const userId = userData.user.id;
 		if (userId === null) return {};
-		
+
 		const userBadgesData = await requestJson<{ badges: TurtegBadge[] }>(
 			NAME,
 			`https://turteg-api.xslash.ovh/v1/entitlements/${userId}/badges`
